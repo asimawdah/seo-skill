@@ -2,7 +2,7 @@
 
 ## Product workflow
 
-\`\`\`text
+```text
 Website source repository
         |
         v
@@ -22,21 +22,21 @@ Run tests/build + inspect rendered route output
         |
         v
 Fix regressions and hand off verified code changes
-\`\`\`
+```
 
 There is no default audit-report generation step. The inspection helper is optional and provides machine-readable observations only.
 
 ## Repository map
 
-- \`skills/seo-optimizer/SKILL.md\`: main, provider-neutral implementation workflow.
-- \`skills/seo-optimizer/references/\`: execution, framework, technical SEO, content, performance, and validation playbooks.
-- \`AGENTS.md\`: concise repository-level instructions for compatible coding agents.
-- \`src/seoskill/crawler.py\`: bounded HTTP crawler and robots policy.
-- \`src/seoskill/safety.py\`: URL and resolved-address validation.
-- \`src/seoskill/html_parser.py\`: static HTML extraction.
-- \`src/seoskill/models.py\`: page, crawl, error, and observation records.
-- \`src/seoskill/analyzers.py\`: deterministic technical observations.
-- \`src/seoskill/cli.py\`: machine-readable \`inspect\` helper.
+- `skills/seo-optimizer/SKILL.md`: main, provider-neutral implementation workflow.
+- `skills/seo-optimizer/references/`: execution, framework, technical SEO, content, performance, and validation playbooks.
+- `AGENTS.md`: concise repository-level instructions for compatible coding agents.
+- `src/seoskill/crawler.py`: bounded HTTP crawler and robots policy.
+- `src/seoskill/safety.py`: URL and resolved-address validation.
+- `src/seoskill/html_parser.py`: static HTML extraction.
+- `src/seoskill/models.py`: page, crawl, error, and observation records.
+- `src/seoskill/analyzers.py`: deterministic technical observations.
+- `src/seoskill/cli.py`: machine-readable `inspect` helper.
 
 ## Separation of concerns
 
