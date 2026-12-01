@@ -15,7 +15,7 @@ Build the website first, then run:
     python scripts/validate_site.py dist --base-url https://example.com \
       --robots public/robots.txt --sitemap public/sitemap.xml
 
-The combined preflight checks metadata, JSON-LD, internal links, and optional robots/sitemap files. It exits non-zero if any selected check fails.
+The combined preflight checks metadata, JSON-LD, internal links, Hreflang, and optional robots/sitemap files. It exits non-zero if any selected check fails.
 
 ## Individual validators
 
@@ -99,6 +99,12 @@ Configure Google Application Default Credentials with the read-only webmasters s
 The client requests only webmasters.readonly and calls Search Analytics query. It does not submit sitemaps, inspect URLs, change properties, or write to Search Console.
 
 Search Console dates use Pacific Time. Its API returns top rows, not necessarily every row; queries can be anonymized, and recent data may be incomplete. Compare equivalent finalized date ranges and interpret missing rows carefully.
+
+Inspect the indexed version of an individual URL:
+
+    python scripts/url_inspection.py --site "sc-domain:example.com" --url https://example.com/page
+
+This API reads Google's indexed snapshot, not the live deployment. It does not request reindexing or submit any URL. Use HTTP, browser rendering, and Lighthouse checks to inspect the current deployed page.
 
 ### Inspect an indexed URL
 
