@@ -261,17 +261,14 @@ def test_internal_link_checker_rejects_paths_escaping_build_directory(tmp_path: 
 
 
 def test_lighthouse_preserves_chrome_sandbox_by_default(tmp_path: Path) -> None:
-    import json
-    import os
-
     executable = tmp_path / "fake-lighthouse"
     executable.write_text(
-        "#!/usr/bin/env python3\\n"
-        "import json, pathlib, sys\\n"
-        "args = sys.argv[1:]\\n"
-        "output = next(item.split('=', 1)[1] for item in args if item.startswith('--output-path='))\\n"
-        "pathlib.Path(output).write_text(json.dumps({'categories': {'seo': {'score': 1}}}))\\n"
-        "pathlib.Path(__file__).with_suffix('.args').write_text('\\n'.join(args))\\n",
+        "#!/usr/bin/env python3\n"
+        "import json, pathlib, sys\n"
+        "args = sys.argv[1:]\n"
+        "output = next(item.split('=', 1)[1] for item in args if item.startswith('--output-path='))\n"
+        "pathlib.Path(output).write_text(json.dumps({'categories': {'seo': {'score': 1}}}))\n"
+        "pathlib.Path(__file__).with_suffix('.args').write_text('\\n'.join(args))\n",
         encoding="utf-8",
     )
     executable.chmod(0o755)
@@ -288,12 +285,12 @@ def test_lighthouse_preserves_chrome_sandbox_by_default(tmp_path: Path) -> None:
 def test_lighthouse_no_sandbox_requires_explicit_opt_in(tmp_path: Path) -> None:
     executable = tmp_path / "fake-lighthouse"
     executable.write_text(
-        "#!/usr/bin/env python3\\n"
-        "import json, pathlib, sys\\n"
-        "args = sys.argv[1:]\\n"
-        "output = next(item.split('=', 1)[1] for item in args if item.startswith('--output-path='))\\n"
-        "pathlib.Path(output).write_text(json.dumps({'categories': {'seo': {'score': 1}}}))\\n"
-        "pathlib.Path(__file__).with_suffix('.args').write_text('\\n'.join(args))\\n",
+        "#!/usr/bin/env python3\n"
+        "import json, pathlib, sys\n"
+        "args = sys.argv[1:]\n"
+        "output = next(item.split('=', 1)[1] for item in args if item.startswith('--output-path='))\n"
+        "pathlib.Path(output).write_text(json.dumps({'categories': {'seo': {'score': 1}}}))\n"
+        "pathlib.Path(__file__).with_suffix('.args').write_text('\\n'.join(args))\n",
         encoding="utf-8",
     )
     executable.chmod(0o755)
