@@ -22,6 +22,8 @@ Current safeguards include:
 - Request timeouts, response byte limits, page limits, depth limits, and a per-request delay are configurable and bounded by the CLI.
 - `robots.txt` is enforced by default. If it cannot be read reliably, the crawler pauses rather than assuming permission.
 - XML DTD/entity declarations are rejected before sitemap parsing.
+- Static internal-link validation resolves targets and rejects paths that escape the selected build directory.
+- Lighthouse runs with Chrome's sandbox enabled by default; disabling it requires an explicit `--no-sandbox` opt-in.
 
 ### Important limitation: DNS rebinding
 

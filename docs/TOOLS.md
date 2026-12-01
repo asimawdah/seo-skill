@@ -49,7 +49,7 @@ Check local links and fragment IDs:
 
     python scripts/check_internal_links.py dist/ --base-url https://example.com
 
-This validator understands file-based static routes (index.html and .html). Dynamic CMS routes need a running application/browser or crawler check.
+This validator understands file-based static routes (index.html and .html). It rejects local links that resolve outside the build directory, even if the target file exists on disk. Dynamic CMS routes need a running application/browser or crawler check.
 
 ## Lighthouse
 
@@ -58,7 +58,7 @@ Install Lighthouse and ensure Chrome/Chromium is available:
     npm install --global lighthouse
     python scripts/run_lighthouse.py https://example.com/
 
-By default it checks SEO, accessibility, best practices, and performance. The summary is printed to stdout; the temporary JSON file is removed. Optional CI threshold:
+By default it checks SEO, accessibility, best practices, and performance while keeping Chrome's sandbox enabled. The summary is printed to stdout; the temporary JSON file is removed. Only disable the sandbox with `--no-sandbox` inside an isolated, trusted container where Chrome cannot run sandboxed; do not use this flag as a general CI workaround. Optional CI threshold:
 
     python scripts/run_lighthouse.py https://example.com/ --fail-under 0.90
 

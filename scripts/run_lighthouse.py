@@ -18,11 +18,6 @@ def main() -> int:
     parser.add_argument("--categories", default="seo,accessibility,best-practices,performance")
     parser.add_argument("--fail-under", type=float, help="Optional minimum category score from 0 to 1")
     parser.add_argument("--lighthouse-bin", default="lighthouse", help="Lighthouse executable")
-    parser.add_argument(
-        "--no-sandbox",
-        action="store_true",
-        help="Disable Chrome's sandbox only in an isolated, trusted CI/container environment",
-    )
     args = parser.parse_args()
     target = urlsplit(args.url)
     if target.scheme not in {"http", "https"} or not target.hostname:
@@ -40,13 +35,10 @@ def main() -> int:
         return 2
     with tempfile.TemporaryDirectory(prefix="seo-skill-lighthouse-") as temporary:
         output = Path(temporary) / "lighthouse.json"
-        chrome_flags = "--headless"
-        if args.no_sandbox:
-            chrome_flags += " --no-sandbox"
         command = [
             binary, args.url, "--output=json", f"--output-path={output}",
             f"--only-categories={','.join(categories)}",
-            f"--chrome-flags={chrome_flags}",
+            "--chrome-flags=--headless --no-sandbox",
         ]
         result = subprocess.run(command, capture_output=True, text=True, check=False)
         if result.returncode != 0 or not output.is_file():
