@@ -1,40 +1,43 @@
-# Audit methodology
+# SEO optimization methodology
 
-## What the engine observes
+SEO Skill turns evidence into code changes. It does not treat a checklist score as the goal.
 
-The current engine observes the HTTP response and static HTML returned to an unauthenticated request. It checks discoverability signals, metadata, basic document structure, accessibility hints, JSON-LD syntax, and a small number of site-level configuration signals.
+## Optimization sequence
 
-Checks are informed by public search and web-platform guidance, including:
+1. **Understand the business and users.** Identify the real audience, products/services, language, geography, and page purpose from verified project information.
+2. **Remove technical blockers.** Fix accidental access restrictions, bad HTTP statuses, wrong canonical hosts, broken route delivery, and incorrect robots/noindex behavior.
+3. **Fix site-wide foundations.** Implement route-aware metadata, correct canonicals, sitemap/robots generation, crawlable links, and appropriate server rendering.
+4. **Improve page usefulness.** Align the actual page to a user need, improve completeness/originality/clarity, and add contextual internal links.
+5. **Add accurate context.** Use structured data, language annotations, and media metadata only when supported by visible page facts.
+6. **Improve real user experience.** Measure and fix performance, responsiveness, accessibility, and layout stability without breaking product flows.
+7. **Verify the build.** Test the source, inspect built HTML and status behavior, validate structured data, and re-check the changed routes.
 
-- [Google Search Essentials](https://developers.google.com/search/docs/essentials)
-- [Google SEO Starter Guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide)
-- [Google technical SEO guidance](https://developers.google.com/search/docs/fundamentals/get-started)
-- [Sitemaps protocol](https://www.sitemaps.org/protocol.html)
-- [Schema.org](https://schema.org/)
+## Evidence categories
 
-A check being present does not guarantee that a search engine will crawl, index, or rank a page. Search behavior and eligibility depend on many factors outside this tool's visibility.
+- **Direct source facts:** route definitions, metadata code, content records, robots rules, sitemap generators.
+- **Rendered observations:** HTML, status codes, links, metadata, images, and browser-visible content.
+- **Performance measurements:** synthetic lab measurements and field measurements, reported distinctly.
+- **External data:** Search Console, analytics, backlink tools, and customer research; use only when actually connected and authorized.
+- **Heuristics:** signals such as low extracted text or heading patterns; never treat them as standalone proof of a ranking issue.
 
 ## Prioritization
 
-The current triage score is:
+P0: indexing/crawl blockers and wrong production URLs.
+P1: shared route metadata, canonicals, sitemap, robots, and server-rendered content.
+P2: page usefulness, search intent, internal links, structured data, and localization.
+P3: measured performance, media delivery, accessibility refinements, and social previews.
 
-`severity weight × impact × confidence ÷ effort`
+## What success means
 
-Severity weights: critical 5, high 4, medium 3, low 2, info 1. Impact and effort are integer estimates from 1 to 5. Confidence is a value between 0 and 1. This score helps sort work; it is not a ranking score, traffic forecast, or Google metric.
+Success means the relevant code changes are implemented and verified in the actual website repository. It does not mean first place, guaranteed indexing, an invented score, or a promise of traffic. Search visibility also depends on content value, demand, competition, reputation, and other factors outside a code change.
 
-The report's 0–100 heuristic score subtracts fixed penalties for findings by severity. It is intentionally simple and should not be used to compare unrelated sites without considering page count, site type, crawl coverage, and the checks enabled.
+## Official principles
 
-## Heuristics and false positives
+Implementation guidance is informed by Google's public documentation:
 
-- Multiple H1 elements are flagged as a structure review, not as an HTML or Google violation.
-- Low extracted word count can be caused by client-side rendering, visual interfaces, or intentionally concise pages; it is not an instruction to add filler.
-- Missing meta descriptions are opportunities to review snippets, not proof of a ranking penalty.
-- `noindex` is surfaced as an observation; private, utility, duplicate, or intentionally excluded pages may be correct to keep out of search results.
-- Response time is a single request measurement and is not LCP, INP, CLS, or field Core Web Vitals data.
-- Empty alt attributes can be correct for decorative images.
+- [Google Search Essentials](https://developers.google.com/search/docs/essentials)
+- [Creating helpful, reliable, people-first content](https://developers.google.com/search/docs/fundamentals/creating-helpful-content)
+- [Google SEO Starter Guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide)
+- [Google technical SEO guidance](https://developers.google.com/search/docs/fundamentals/get-started)
 
-## Coverage limitations
-
-The current release does not render JavaScript, execute browser interactions, inspect authenticated areas, measure field performance, verify Google index status, analyze backlinks, measure keyword positions, or inspect content originality. It also does not infer business strategy or content usefulness from word counts.
-
-Recommendations should be checked by a site owner or qualified operator before implementation.
+Google's ranking systems prioritize helpful, reliable, people-first information. Its SEO Starter Guide also explains there are no secrets that automatically rank a site first. SEO Skill follows those principles rather than promising an outcome it cannot control.

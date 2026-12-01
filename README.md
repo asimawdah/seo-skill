@@ -1,107 +1,99 @@
-# SEO Skill
+# SEO Skill — AI Website SEO Optimizer
 
-**Open-source, provider-agnostic website auditing and optimization toolkit.**
+**An open-source, provider-agnostic SEO engineer for real website codebases.**
 
-SEO Skill crawls a public website, inspects its observable technical and on-page signals, and turns evidence into a prioritized improvement plan. It is designed as an extensible foundation for developers, site owners, agencies, and AI assistants—not as a plugin for one model vendor.
+SEO Skill works inside a website's source repository through a capable coding agent. Its job is not to produce an audit document. It inspects the application, understands its routes and content, implements high-value SEO improvements in actual source files, runs project checks, and verifies the result.
 
-> **Project status:** Alpha. The first release provides a bounded HTTP/HTML crawler, a deterministic rule engine, and Markdown/JSON reports. Browser rendering, field-performance data, Search Console integrations, and automated CMS changes are not implemented yet.
+Open the website repository in your coding agent, load this skill, then ask:
 
-## What it checks today
+> Optimize this website for SEO. Inspect the whole project, implement the necessary improvements, and verify the result. Do not create a report.
 
-| Area | Checks in the current engine |
+The agent should change the site—not stop after listing problems.
+
+> **Important:** SEO Skill can improve technical eligibility, content relevance, discoverability, accessibility, and page experience. No tool can guarantee first place in Google or any other search engine. Rankings, crawling, indexing, and search features depend on independent systems, competition, reputation, links, demand, location, and many other factors.
+
+## What SEO Skill does
+
+| Workstream | What it changes in the website |
 |---|---|
-| Crawlability | HTTP errors, redirects, robots.txt, XML sitemap discovery, crawl depth and scope |
-| On-page SEO | Page titles, meta descriptions, H1 headings, canonical declarations, duplicate metadata |
-| Indexing signals | `noindex` directives and cross-host canonical targets |
-| Accessibility and experience | HTML language, viewport declaration, image alternative text |
-| Structured data | JSON-LD syntax and discovered `@type` values |
-| Performance signals | HTML response time and response size (not Core Web Vitals) |
-| Content heuristics | Very low extracted text volume, clearly marked as a heuristic |
+| Technical SEO | Fixes crawl/index blockers, HTTP metadata, canonical rules, redirects, robots.txt, and XML sitemap generation |
+| Page metadata | Implements unique, accurate titles, descriptions, canonical URLs, Open Graph, and social metadata |
+| Rendering | Improves SSR/SSG/prerendering so important content and links are present in crawlable HTML |
+| Content | Improves page structure, headings, search intent coverage, clarity, helpfulness, and factual completeness |
+| Internal linking | Adds contextual links, improves navigation and breadcrumbs, and removes broken or misleading links |
+| Structured data | Adds valid JSON-LD only when it accurately describes visible, verified page content |
+| International SEO | Implements locale URLs, hreflang, localized canonicals, and sitemap alternates where appropriate |
+| Images and media | Improves alt text, dimensions, responsive delivery, formats, and loading priority |
+| Performance | Measures and improves Core Web Vitals without breaking the experience |
+| Validation | Runs builds, tests, route checks, crawls, and available browser/search validators after code changes |
 
-Every finding includes a stable code, severity, category, affected URL, observed evidence, recommended action, and transparent triage score. Recommendations are suggestions for human review; the crawler never changes a site.
+## Agent-first workflow
 
-## Quick start
+1. **Understand the site.** Inspect the repository, framework, routes, rendering strategy, content model, deployment setup, and existing SEO configuration.
+2. **Establish the baseline internally.** Use source inspection and browser/crawler measurements to find real issues. Do not create a user-facing audit report.
+3. **Choose fixes.** Prioritize blockers and high-impact shared templates. Respect the site's real business, audience, location, products, and language.
+4. **Implement changes.** Edit the actual application files, metadata utilities, route templates, content, sitemap, robots rules, schema, and performance hotspots as appropriate.
+5. **Verify the implementation.** Run project checks, inspect server-rendered HTML, validate routes and metadata, and use browser/Lighthouse/Search Console tools when available.
+6. **Finish with a concise handoff.** Summarize changed files, implemented fixes, validation results, and external dependencies. Do not generate a standalone report unless explicitly requested.
 
-Requires Python 3.11 or newer.
+## Use it in a website repository
 
-```bash
-git clone https://github.com/asimawdah/seo-skill.git
-cd seo-skill
-python -m venv .venv
-source .venv/bin/activate       # Windows: .venv\\Scripts\\activate
-python -m pip install --upgrade pip
-python -m pip install .
+1. Open the target website's source repository in a coding agent that supports repository instructions or Agent Skills.
+2. Make the complete \`skills/seo-optimizer\` directory available to the agent.
+3. Follow the main [optimizer workflow](skills/seo-optimizer/SKILL.md).
+4. Review the code diff and validation before deployment.
 
-seo-skill audit https://example.com
-```
+Example requests:
 
-Create a JSON report for automation:
+- "Optimize the whole site for SEO and implement the fixes."
+- "Fix technical SEO and indexing without changing the visual design."
+- "Improve SEO for product and pricing routes, including structured data."
+- "Make the Arabic and English versions use correct canonical and hreflang tags."
+- "Improve Core Web Vitals while preserving the current UI."
 
-```bash
-seo-skill audit https://example.com \
-  --max-pages 250 \
-  --max-depth 4 \
-  --format json \
-  --output reports/example-audit.json
-```
+A URL alone is not sufficient to safely change a website's code. When only a public URL is available, the agent can inspect it, but it must request the source repository or authorized CMS access before claiming to have implemented changes.
 
-Create a Markdown action plan:
+## Optional inspection helper
 
-```bash
-seo-skill audit https://example.com --format markdown --output reports/example-audit.md
-```
+The Python package includes a bounded, robots-aware crawler and deterministic HTML observations. It is an internal aid for the optimizer—not the product's final output and not a report generator.
 
-Use `seo-skill audit --help` to see all options.
+\`\`\`bash
+python -m pip install -e '.[dev]'
+seo-skill inspect https://example.com --max-pages 100 --max-depth 3
+\`\`\`
 
-## Example report
-
-```markdown
-### 1. [HIGH] Missing page title
-- Category: on-page
-- URL: https://example.com/products/widget
-- Evidence: <title> not found or empty.
-- Recommended action: Add a distinct, descriptive title that accurately summarizes the page.
-```
+The command writes structured JSON to standard output for agent-side analysis. It does not create Markdown/PDF/HTML reports and does not modify the live site. Actual optimization happens in the website source repository through the coding agent.
 
 ## Design principles
 
-- **Model-agnostic:** the core engine does not call an LLM or require API keys.
-- **Evidence before advice:** each finding is tied to an observed page or response.
-- **Safe by default:** public HTTP(S) URLs only, bounded response sizes, page/depth limits, explicit redirects, and `robots.txt` enforcement.
-- **Respectful crawling:** a configurable delay is applied between requests; defaults are intentionally conservative.
-- **Human-controlled changes:** no auto-publishing, CMS writes, form submissions, or destructive actions.
-- **Composable:** crawl data, findings, and report formats have explicit Python interfaces and versioned JSON output.
-- **Honest scoring:** the report score is an internal issue-triage heuristic, not a Google score or a ranking prediction.
+- **Implementation over documentation:** make real, reviewable website changes by default.
+- **Provider-neutral:** no Claude-only instructions or mandatory LLM API.
+- **User-first SEO:** optimize for people and accurate search understanding, never search-engine tricks.
+- **Evidence-based:** distinguish source facts, browser measurements, estimates, and assumptions.
+- **Safe changes:** preserve existing routes, design, user changes, privacy boundaries, and intentional indexing rules.
+- **No fabricated signals:** never invent reviews, authorship, addresses, prices, credentials, analytics, backlinks, or search metrics.
+- **Verifiable:** prove changes with tests and rendered output, not claims that a checklist was completed.
 
-## Security and privacy
+## Scope and limitations
 
-SEO Skill is intended to run locally against sites you are authorized to assess. It blocks localhost and non-public IP destinations, validates redirects, restricts crawling to the exact hostname supplied by the operator, disables ambient proxy configuration, and does not send site content to an AI provider. URL validation alone cannot fully prevent DNS rebinding when the HTTP client resolves a hostname again at connection time; see [SECURITY.md](SECURITY.md) before embedding the crawler in a network service.
+SEO Skill can improve code and content in the checked-out project. It cannot control search engine ranking systems, guarantee indexing, force other sites to link, or submit authenticated Search Console changes without access. External/off-site work must be identified rather than simulated.
 
-No crawl data is uploaded by this tool. Reports are written only to the destination you specify (or standard output). See [Privacy](docs/PRIVACY.md) and [Security](SECURITY.md).
+The included crawler is a local alpha helper. It has documented SSRF/DNS-rebinding limitations and must not be exposed as an unrestricted public URL-fetching service. See [SECURITY.md](SECURITY.md).
 
 ## Documentation
 
-- [Getting started and CLI reference](docs/GETTING_STARTED.md)
+- [Main optimizer workflow](skills/seo-optimizer/SKILL.md)
+- [Execution playbook](skills/seo-optimizer/references/EXECUTION_PLAYBOOK.md)
+- [Framework guidance](skills/seo-optimizer/references/FRAMEWORKS.md)
+- [Technical SEO playbook](skills/seo-optimizer/references/TECHNICAL_SEO.md)
+- [Content and search-intent playbook](skills/seo-optimizer/references/CONTENT.md)
+- [Performance playbook](skills/seo-optimizer/references/PERFORMANCE.md)
+- [Validation gates](skills/seo-optimizer/references/VALIDATION.md)
 - [Architecture](docs/ARCHITECTURE.md)
-- [Audit methodology and scoring](docs/METHODOLOGY.md)
-- [Security model and responsible use](SECURITY.md)
+- [Security](SECURITY.md)
 - [Privacy](docs/PRIVACY.md)
-- [Integrations and extension points](docs/INTEGRATIONS.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Contributing](CONTRIBUTING.md)
-
-## Roadmap
-
-The planned direction is broader than a one-shot technical audit:
-
-1. Browser-rendered audits for JavaScript-heavy applications.
-2. Core Web Vitals and Lighthouse data, clearly separated from synthetic HTTP measurements.
-3. Google Search Console and analytics connectors with explicit user-provided credentials.
-4. Content briefs, internal-link opportunities, structured-data validation, and international SEO.
-5. Optional LLM adapters for evidence-grounded explanations and draft fixes across multiple providers.
-6. CMS-specific change proposals with diffs, approval gates, backups, and rollback—not unattended publishing.
-
-See the [roadmap](docs/ROADMAP.md) for scope and acceptance criteria.
 
 ## License
 

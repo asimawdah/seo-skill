@@ -35,36 +35,39 @@ class FakeCrawler:
         return self.result
 
 
-def test_cli_writes_json_report_to_stdout(monkeypatch, capsys) -> None:
+def test_cli_inspect_writes_machine_readable_observations(monkeypatch, capsys) -> None:
     monkeypatch.setattr(cli_module, "Crawler", lambda **kwargs: FakeCrawler())
-    code = cli_module.main(["audit", "https://example.com", "--format", "json"])
+    code = cli_module.main(["inspect", "https://example.com"])
     output = capsys.readouterr()
     assert code == 0
-    assert json.loads(output.out)["summary"]["pages_crawled"] == 1
-    assert "Completed:" in output.err
+    parsed = json.loads(output.out)
+    assert parsed["summary"]["pages_crawled"] == 1
+    assert "findings" in parsed
+    assert "Inspection complete:" in output.err
+    assert "SEO Skill audit report" not in output.out
+    assert "priority_score" not in output.out
 
 
-def test_cli_writes_markdown_report_to_file(monkeypatch, tmp_path) -> None:
-    monkeypatch.setattr(cli_module, "Crawler", lambda **kwargs: FakeCrawler())
-    output = tmp_path / "reports" / "audit.md"
-    code = cli_module.main(["audit", "https://example.com", "--output", str(output)])
-    assert code == 0
-    assert "SEO Skill audit report" in output.read_text(encoding="utf-8")
-
-
-def test_cli_returns_nonzero_for_no_pages(monkeypatch) -> None:
+def test_cli_returns_nonzero_for_no_pages(monkeypatch, capsys) -> None:
     monkeypatch.setattr(cli_module, "Crawler", lambda **kwargs: FakeCrawler(sample_result(pages=False)))
-    assert cli_module.main(["audit", "https://example.com"]) == 1
+    assert cli_module.main(["inspect", "https://example.com"]) == 1
+    assert json.loads(capsys.readouterr().out)["summary"]["pages_crawled"] == 0
 
 
 def test_cli_handles_fatal_input_and_network_errors(monkeypatch) -> None:
     monkeypatch.setattr(cli_module, "Crawler", lambda **kwargs: FakeCrawler(error=UnsafeURLError("blocked")))
-    assert cli_module.main(["audit", "http://localhost"]) == 2
+    assert cli_module.main(["inspect", "http://localhost"]) == 2
 
 
 def test_cli_rejects_invalid_limits() -> None:
     with pytest.raises(SystemExit) as error:
-        cli_module.main(["audit", "https://example.com", "--max-pages", "0"])
+        cli_module.main(["inspect", "https://example.com", "--max-pages", "0"])
+    assert error.value.code == 2
+
+
+def test_cli_no_longer_offers_report_export() -> None:
+    with pytest.raises(SystemExit) as error:
+        cli_module.main(["inspect", "https://example.com", "--output", "audit.md"])
     assert error.value.code == 2
 
 

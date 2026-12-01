@@ -2,35 +2,34 @@
 
 This roadmap describes intended direction, not promises or implemented functionality.
 
-## Foundation — current alpha
+## Agent-first foundation — current alpha
 
-- [x] Public URL validation and bounded same-host crawling
-- [x] robots.txt enforcement and basic XML sitemap discovery
-- [x] Static HTML metadata, headings, links, images, and JSON-LD extraction
-- [x] Deterministic findings with evidence and priority hints
-- [x] Markdown and versioned JSON reports
-- [x] CLI, tests, CI, and security documentation
+- [x] Provider-neutral website optimization skill
+- [x] Implementation-first behavior: modify source files, test, and verify
+- [x] No audit reports or scorecards by default
+- [x] Framework discovery and shared SEO implementation playbooks
+- [x] Bounded optional crawler for internal observations
+- [x] Safety, privacy, architecture, and contribution documentation
+- [x] CI and regression tests for the inspection helper
 
-## Next: broader audit coverage
+## Next: deeper implementation capability
 
-- [ ] Playwright-based rendering as an optional extra
-- [ ] Sitemap index and compressed sitemap support with stricter size limits
-- [ ] Internal broken-link and orphan-page analysis
-- [ ] Hreflang and international SEO checks
-- [ ] Open Graph/Twitter card and social preview validation
-- [ ] Schema.org vocabulary and Google rich-result validation integrations
-- [ ] HTML report export
+- [ ] Framework-specific implementation recipes with version detection and tested fixtures
+- [ ] Browser automation for rendered-route validation
+- [ ] Automatic sitemap/robots/canonical validation in CI
+- [ ] Internal broken-link, orphan-route, duplicate-page, and redirect-graph checks
+- [ ] Hreflang and international SEO implementation recipes
+- [ ] More structured-data types and official validation integrations
+- [ ] HTML/CMS adapter examples with explicit approval gates
 
-## Next: data and optimization workflows
+## Next: real-world measurement
 
 - [ ] Lighthouse and PageSpeed Insights integrations
-- [ ] Google Search Console and analytics connectors
-- [ ] Content briefs and topic/intent review workflows
-- [ ] Internal-link recommendations with destination relevance evidence
-- [ ] Baselines, snapshots, and regression reports
-- [ ] Provider-neutral LLM adapter interface with opt-in data sharing
-- [ ] Draft-only CMS change proposals with diffs and rollback support
+- [ ] Google Search Console and analytics connectors with explicit authorization
+- [ ] Baselines and regression detection for changed routes (internal data, not reports by default)
+- [ ] Optional provider-neutral LLM adapters with opt-in evidence sharing
+- [ ] Draft-only CMS change proposals with diffs, backups, and rollback
 
 ## Release readiness gates
 
-Before a stable release, the project needs a larger fixture corpus, an external security review of network handling, cross-platform CI, dependency and license review, semantic versioning, signed release artifacts, and documented compatibility guarantees for the JSON schema and finding codes.
+Before a stable release, the project needs framework fixture repositories, browser-level integration tests, an external security review of network handling, cross-platform CI, dependency and license review, semantic versioning, signed release artifacts, and documented compatibility guarantees for its agent-skill instructions and machine observation schema.

@@ -1,4 +1,4 @@
-"""Typed data models shared by the crawler, analyzers, and report renderers."""
+"""Typed observation models shared by the internal crawler and analyzers."""
 
 from __future__ import annotations
 
@@ -25,14 +25,13 @@ class Finding:
 
     @property
     def priority_score(self) -> float:
-        """A transparent triage score, not a search-engine ranking score."""
+        """A transparent internal triage value; never presented as a ranking score."""
         severity_weight = {"critical": 5, "high": 4, "medium": 3, "low": 2, "info": 1}
         return round(severity_weight[self.severity] * self.impact * self.confidence / max(self.effort, 1), 2)
 
     def to_dict(self) -> dict[str, Any]:
-        data = asdict(self)
-        data["priority_score"] = self.priority_score
-        return data
+        """Serialize an internal observation without exposing prioritization math."""
+        return asdict(self)
 
 
 @dataclass(slots=True)

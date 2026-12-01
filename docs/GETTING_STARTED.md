@@ -1,52 +1,54 @@
 # Getting started
 
-## Install
+SEO Skill is intended to run inside a website source repository through a compatible coding agent. It makes reviewed code changes in that repository; it does not turn a website URL into a fully optimized live site on its own.
 
-SEO Skill requires Python 3.11+.
+## Use the optimizer skill
 
-Install directly from the repository until a release is published:
+1. Open the target website's source repository in your coding agent.
+2. Make the \`skills/seo-optimizer\` directory available to that agent.
+3. Ask: **"Optimize this website for SEO. Implement the improvements directly in the source code, run the tests/build, and verify the rendered pages. Do not generate a report."**
+4. Review the diff and validate the changes before deployment.
 
-```bash
-python -m pip install git+https://github.com/asimawdah/seo-skill.git
-```
+The main behavior is documented in [SKILL.md](../skills/seo-optimizer/SKILL.md). The root [AGENTS.md](../AGENTS.md) contains the repository-wide implementation contract.
 
-## Run an audit
+## Optional inspection helper
 
-```bash
-seo-skill audit https://example.com
-```
+The Python helper collects bounded, robots-aware observations as JSON for an agent to reason about. It does not create Markdown, PDF, or HTML reports and does not modify the website.
 
-The default run crawls up to 100 pages, follows internal links up to depth 3, uses a 15-second request timeout, limits each response to 2 MB, and waits 150 ms between requests. `robots.txt` is always respected.
+Python 3.11+ is required.
+
+\`\`\`bash
+python -m pip install -e '.[dev]'
+seo-skill inspect https://example.com --max-pages 100 --max-depth 3
+\`\`\`
+
+The helper is an internal baseline/verification aid. The coding agent must still inspect and edit the website source repository to implement changes.
 
 ## CLI reference
 
 | Option | Default | Description |
 |---|---:|---|
-| `--max-pages` | `100` | Maximum HTML documents to inspect; accepted range 1–10,000 |
-| `--max-depth` | `3` | Internal-link depth; accepted range 0–20 |
-| `--timeout` | `15` | Per-request timeout in seconds; accepted range 1–120 |
-| `--max-bytes` | `2000000` | Maximum decoded response bytes per URL; accepted range 16 KiB–20 MB |
-| `--rate-limit-ms` | `150` | Minimum delay between outbound requests; accepted range 0–10,000 |
-| `--format` | `markdown` | `markdown` or `json` |
-| `--output` | stdout | Optional report file path |
+| \`--max-pages\` | \`100\` | Maximum HTML documents to inspect; accepted range 1–10,000 |
+| \`--max-depth\` | \`3\` | Internal-link depth; accepted range 0–20 |
+| \`--timeout\` | \`15\` | Per-request timeout in seconds; accepted range 1–120 |
+| \`--max-bytes\` | \`2000000\` | Maximum decoded response bytes per URL; accepted range 16 KiB–20 MB |
+| \`--rate-limit-ms\` | \`150\` | Minimum delay between outbound requests; accepted range 0–10,000 |
 
-## Exit codes
-
-- `0`: at least one page was audited.
-- `1`: the crawl completed without auditing a page (for example, robots disallowed the target).
-- `2`: the audit could not start or a fatal input/network error occurred.
+The JSON output is a machine interface for an agent, not a final user deliverable. There is intentionally no report-export option.
 
 ## Programmatic use
 
-```python
+\`\`\`python
 from seoskill.analyzers import analyze
 from seoskill.crawler import Crawler
-from seoskill.reporting import to_markdown
 
 result = Crawler(max_pages=50, max_depth=2).crawl("https://example.com")
-findings = analyze(result)
-report = to_markdown(result, findings)
-print(report)
-```
+observations = analyze(result)
+# Use observations to decide which source files to improve and verify.
+\`\`\`
 
-The `CrawlResult`, `PageData`, and `Finding` dataclasses are the current public data structures. The JSON report includes `schema_version` for downstream consumers.
+## Exit codes
+
+- \`0\`: at least one page was inspected.
+- \`1\`: inspection completed without a page (for example, robots disallowed the target).
+- \`2\`: inspection could not start or a fatal input/network error occurred.

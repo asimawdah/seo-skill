@@ -5,12 +5,12 @@ build-backend = "hatchling.build"
 [project]
 name = "seo-skill"
 version = "0.1.0"
-description = "An open, provider-agnostic toolkit for crawling, auditing, and improving websites."
+description = "A provider-agnostic agent skill for implementing and verifying website SEO improvements."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { file = "LICENSE" }
 authors = [{ name = "Asim Awdah" }]
-keywords = ["seo", "technical-seo", "website-audit", "crawler", "generative-search"]
+keywords = ["seo", "website-optimization", "technical-seo", "agent-skill", "crawler"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Environment :: Console",

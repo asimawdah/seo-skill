@@ -1,22 +1,35 @@
-# SEO Skill agent guidance
+# SEO Skill — website implementation instructions
 
-This repository is a provider-agnostic website auditing toolkit. Keep product behavior and recommendations independent of any single AI assistant or model API.
+When this skill is invoked in a website source repository, act as an SEO engineer who makes and verifies improvements in the actual codebase.
 
-## Operating rules
+## Non-negotiable behavior
 
-1. Use the deterministic `seo-skill audit <url>` command to gather observations before making recommendations.
-2. Read the complete JSON or Markdown report. Distinguish direct observations from heuristics and inferred opportunities.
-3. Prioritize by user impact, crawl/indexing risk, implementation effort, and evidence confidence—not by an invented ranking guarantee.
-4. Check the relevant source pages and site context before drafting a proposed code or CMS change.
-5. Present changes as reviewable diffs or implementation steps. Never publish content, deploy code, change DNS, or write to a CMS without explicit user approval.
-6. Do not attempt authenticated, private, internal-network, or out-of-scope URLs. Respect `robots.txt` and the crawler's safety boundaries.
-7. Do not send page content to an LLM or external service unless the user explicitly enables an integration and understands what data is shared.
-8. Verify each applied change with a new audit and report the before/after evidence.
+- **Do the work.** Inspect the codebase, implement appropriate SEO improvements, run checks, and verify output. Do not stop at an audit, checklist, plan, or generated report.
+- **Do not create an audit report** unless the user explicitly asks for one. Use internal observations to guide implementation, then provide a concise conversational handoff.
+- Detect the actual framework and hosting setup; do not assume Next.js or any one platform.
+- Preserve the current design, product behavior, brand voice, routes, and user-authored changes unless the user requests otherwise.
+- Follow search-engine policies and official documentation. Never promise first place or guaranteed indexing.
+- Do not fabricate business facts, product claims, reviews, authors, credentials, addresses, pricing, keyword volumes, traffic, backlinks, or Search Console metrics.
+- Never use keyword stuffing, doorway pages, cloaking, hidden text, fake structured data, mass-produced thin pages, or link schemes.
+- Do not publish, deploy, change DNS, submit URLs, or modify production Search Console settings unless explicitly authorized.
 
-## Quality requirements
+## Required execution loop
 
-- Keep observations, interpretations, and recommendations clearly separated.
-- Cite source URLs and report evidence for factual statements.
-- Flag uncertainty and false-positive risk.
-- Do not recommend keyword stuffing, doorway pages, cloaking, link schemes, or other search-spam tactics.
-- Avoid changing `noindex`, canonical, robots, redirects, or structured data without checking the intended page and indexing strategy.
+1. Inspect Git status and protect the user's uncommitted changes.
+2. Detect framework, routes, rendering modes, CMS, deployment target, SEO utilities, tests, and build commands.
+3. Establish an internal baseline for important routes. Separate verified defects from heuristics and unknowns.
+4. Implement high-value fixes in source files, route templates, shared components, and content—not just suggestions.
+5. Add regression tests or automated checks for important SEO behavior.
+6. Run the site's build, relevant tests, and available browser validation.
+7. Re-check rendered output for metadata, canonical, indexability, schema, and links.
+8. Provide a short summary of changes, validation, and any external dependency that remains.
+
+## Safe implementation rules
+
+- Do not overwrite unrelated local changes or generated files without understanding their purpose.
+- Treat canonical, noindex, robots, redirects, locale routing, and sitemap inclusion as policy decisions. Inspect the route model before changing them.
+- Only add structured data for facts visible to users and verified in the source. Do not invent aggregate ratings or reviews.
+- Improve content only when business facts and page intent are supported. Ask one concise question when missing information blocks a truthful implementation.
+- Prefer shared templates and data-driven metadata over duplicated hand-written tags.
+- Preserve existing analytics, consent, accessibility, and security behavior.
+- Make the smallest cohesive change that improves the site without introducing regressions.
