@@ -28,6 +28,8 @@ def main() -> int:
         [sys.executable, str(root / "validate_jsonld.py"), str(args.directory)],
         [sys.executable, str(root / "check_internal_links.py"), str(args.directory),
          "--base-url", args.base_url],
+        [sys.executable, str(root / "validate_hreflang.py"), str(args.directory),
+         "--base-url", args.base_url],
     ]
     if args.allow_missing_description:
         checks[0].append("--allow-missing-description")

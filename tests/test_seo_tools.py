@@ -21,7 +21,7 @@ def run_script(name: str, *args: str) -> subprocess.CompletedProcess[str]:
 def test_skill_validator_checks_all_manifests() -> None:
     result = run_script("validate_skill.py", "--all")
     assert result.returncode == 0, result.stderr
-    assert "17 manifest(s)" in result.stdout
+    assert "19 manifest(s)" in result.stdout
 
 
 def test_metadata_validator_accepts_valid_built_page(tmp_path: Path) -> None:
@@ -227,3 +227,19 @@ def test_crux_help() -> None:
     result = run_script("crux_metrics.py", "--help")
     assert result.returncode == 0
     assert "--form-factor" in result.stdout
+
+def test_url_inspection_cli_help() -> None:
+    result = run_script("url_inspection.py", "--help")
+    assert result.returncode == 0
+    assert "--site" in result.stdout
+
+
+def test_url_inspection_rejects_url_outside_property_before_auth() -> None:
+    result = run_script("url_inspection.py", "--url", "https://other.example/path", "--site", "sc-domain:example.com")
+    assert result.returncode == 2
+    assert "within the configured Search Console property" in result.stderr
+
+
+def test_url_inspection_accepts_domain_subdomains_at_argument_validation() -> None:
+    result = run_script("url_inspection.py", "--url", "https://www.example.com/path", "--site", "sc-domain:example.com")
+    assert "within the configured Search Console property" not in result.stderr

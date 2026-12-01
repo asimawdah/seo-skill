@@ -31,5 +31,7 @@ Install an individual specialist:
 | publisher-seo | Editorial, news, author, freshness, and news sitemap behavior |
 | digital-pr | Original assets, ethical outreach, and earned authority |
 | ai-search-visibility | AI-assisted search discovery, crawler controls, and evidence-based measurement |
+| javascript-seo | JavaScript rendering, SSR/SSG, hydration and crawlable routes |
+| accessibility-web | Semantic HTML, keyboard, alt text and accessible UX |
 
 The main optimizer routes to specialist skills as needed. Each specialist can also be installed and invoked independently.

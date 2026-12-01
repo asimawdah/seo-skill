@@ -44,6 +44,7 @@ jobs:
           python scripts/pagespeed_insights.py --help
           python scripts/crux_metrics.py --help
           python scripts/search_console.py --help
+          python scripts/url_inspection.py --help
       - name: Validate Agent Skill
         if: matrix.python-version == '3.13'
         run: |

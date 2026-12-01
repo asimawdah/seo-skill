@@ -24,7 +24,9 @@ SEO Skill works inside a website's source repository through a capable coding ag
 | AI search visibility | Search crawler policy, AI search discovery, and verified visibility measurement |
 | Programmatic SEO | Data quality, page templates, indexation gates and route scale |
 | Off-site discovery | Original assets, editorial outreach and legitimate earned mentions |
-| Monitoring | Search Console and analytics investigation with verified access |
+| Monitoring | Search Console, URL Inspection, and analytics investigation |
+| JavaScript SEO | SSR/SSG, hydration, rendering and route discoverability |
+| Accessibility | Semantic HTML, keyboard access and accessible media |
 
 ## Agent-first workflow
 
@@ -69,6 +71,10 @@ Optional PageSpeed, CrUX and Search Console clients provide separate lab/field/s
 - [PageSpeed Insights lab measurements](docs/TOOLS.md#pagespeed-insights)
 - [CrUX field data](docs/TOOLS.md#chrome-ux-report-crux-field-data)
 - [Search Console read-only queries](docs/TOOLS.md#google-search-console--read-only)
+
+## Google data tools
+
+Read-only Search Console Search Analytics and URL Inspection use Google Application Default Credentials with the webmasters.readonly scope. PageSpeed Insights reports lab measurements; CrUX reports aggregated field data. See [docs/TOOLS.md](docs/TOOLS.md) for setup and data limitations.
 
 ## Design principles
 

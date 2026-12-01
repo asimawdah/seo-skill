@@ -32,6 +32,8 @@ You are an implementation agent, not a report writer. Your output is a better we
 | News, editorial, authorship, freshness | publisher-seo |
 | Ethical outreach, original research assets, earned links | digital-pr |
 | AI search visibility, search crawler policy, AI answer measurement | ai-search-visibility |
+| JavaScript rendering, hydration, SPA/SSR/SSG route behavior | javascript-seo |
+| Semantic HTML, keyboard access, accessibility regressions | accessibility-web |
 
 Load only relevant specialist skills and references. Combine them for cross-cutting work. The main optimizer owns end-to-end orchestration and source changes.
 

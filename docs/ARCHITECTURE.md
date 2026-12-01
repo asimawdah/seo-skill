@@ -15,6 +15,7 @@ There is no default audit-report generation step. The crawler and static validat
 - seo-migrations: high-risk URL/domain/platform transitions.
 - seo-validation: post-change checks.
 - seo-monitoring and digital-pr: verified external discovery and measurement workflows.
+- javascript-seo and accessibility-web: dynamic rendering and accessible semantic implementation.
 
 Skills follow the Agent Skills directory convention: each skill is a folder containing SKILL.md, with optional references and scripts.
 
@@ -27,7 +28,10 @@ Skills follow the Agent Skills directory convention: each skill is a folder cont
 - scripts/validate_robots.py: checks robots.txt syntax and broad blocking.
 - scripts/check_internal_links.py: validates local links and fragment IDs in static builds.
 - scripts/run_lighthouse.py: runs Lighthouse without leaving a report file in the site repository.
-- scripts/validate_site.py: runs the static validators together.
+- scripts/validate_site.py: runs metadata, JSON-LD, internal link, and hreflang checks with optional robots/sitemap validation.
+- scripts/search_console.py and scripts/url_inspection.py: authorized read-only Google Search Console data.
+- scripts/pagespeed_insights.py: Lighthouse lab diagnostics through PageSpeed Insights.
+- scripts/crux_metrics.py: aggregated real-user field metrics.
 
 The Python crawler gathers bounded observations. The analyzers convert them into deterministic internal observations. The website's own framework remains the source of truth for routing, metadata, sitemap generation, rendering, and deployment behavior.
 
