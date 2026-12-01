@@ -23,19 +23,42 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
+      - name: Prepare CI diagnostics
+        run: mkdir -p ci-debug
       - name: Install dependencies
-        run: python -m pip install -e '.[dev]'
+        run: |
+          set -o pipefail
+          python -m pip install -e '.[dev]' 2>&1 | tee ci-debug/install.log
       - name: Validate Agent Skill
         if: matrix.python-version == '3.13'
-        run: python scripts/validate_skill.py
+        run: |
+          set -o pipefail
+          python scripts/validate_skill.py 2>&1 | tee ci-debug/skill-validation.log
       - name: Lint
         if: matrix.python-version == '3.13'
-        run: ruff check .
+        run: |
+          set -o pipefail
+          ruff check . 2>&1 | tee ci-debug/ruff.log
       - name: Type check
         if: matrix.python-version == '3.13'
-        run: mypy src
+        run: |
+          set -o pipefail
+          mypy src 2>&1 | tee ci-debug/mypy.log
       - name: Test
-        run: pytest --cov=seoskill --cov-report=term-missing
+        run: |
+          set -o pipefail
+          pytest --cov=seoskill --cov-report=term-missing 2>&1 | tee ci-debug/pytest.log
       - name: Build package
         if: matrix.python-version == '3.13'
-        run: python -m build
+        run: |
+          set -o pipefail
+          python -m build 2>&1 | tee ci-debug/build.log
+
+      - name: Upload CI diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-debug-${{ matrix.python-version }}
+          path: ci-debug/
+          if-no-files-found: ignore
+          retention-days: 7
