@@ -16,7 +16,11 @@ ABOUT = """<!doctype html><html lang="en"><head><title>About</title>
 
 
 def test_crawls_internal_pages_respects_limits_and_collects_metadata(monkeypatch) -> None:
-    monkeypatch.setattr(crawler_module, "validate_url", lambda value: value.split("#", 1)[0])
+    monkeypatch.setattr(
+        crawler_module,
+        "validate_url_and_resolve",
+        lambda value: (value.split("#", 1)[0], ("93.184.216.34",)),
+    )
 
     def handler(request: httpx.Request) -> httpx.Response:
         if request.url.path == "/robots.txt":
@@ -41,7 +45,11 @@ def test_crawls_internal_pages_respects_limits_and_collects_metadata(monkeypatch
 
 
 def test_disallowed_robots_stops_before_fetching_pages(monkeypatch) -> None:
-    monkeypatch.setattr(crawler_module, "validate_url", lambda value: value.split("#", 1)[0])
+    monkeypatch.setattr(
+        crawler_module,
+        "validate_url_and_resolve",
+        lambda value: (value.split("#", 1)[0], ("93.184.216.34",)),
+    )
     requests: list[str] = []
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -56,7 +64,14 @@ def test_disallowed_robots_stops_before_fetching_pages(monkeypatch) -> None:
 
 
 def test_tracks_same_host_redirect_chain(monkeypatch) -> None:
-    monkeypatch.setattr(crawler_module, "validate_url", lambda value: value.split("#", 1)[0])
+    validated_urls: list[str] = []
+
+    def fake_validate(value: str) -> tuple[str, tuple[str, ...]]:
+        normalized = value.split("#", 1)[0]
+        validated_urls.append(normalized)
+        return normalized, ("93.184.216.34",)
+
+    monkeypatch.setattr(crawler_module, "validate_url_and_resolve", fake_validate)
 
     def handler(request: httpx.Request) -> httpx.Response:
         if request.url.path == "/robots.txt" or request.url.path == "/sitemap.xml":
@@ -69,10 +84,15 @@ def test_tracks_same_host_redirect_chain(monkeypatch) -> None:
     assert len(result.pages) == 1
     assert result.pages[0].redirect_chain == ["https://example.com/home"]
     assert result.pages[0].final_url == "https://example.com/home"
+    assert "https://example.com/home" in validated_urls
 
 
 def test_rejects_external_redirects(monkeypatch) -> None:
-    monkeypatch.setattr(crawler_module, "validate_url", lambda value: value.split("#", 1)[0])
+    monkeypatch.setattr(
+        crawler_module,
+        "validate_url_and_resolve",
+        lambda value: (value.split("#", 1)[0], ("93.184.216.34",)),
+    )
 
     def handler(request: httpx.Request) -> httpx.Response:
         if request.url.path == "/robots.txt" or request.url.path == "/sitemap.xml":
@@ -85,7 +105,11 @@ def test_rejects_external_redirects(monkeypatch) -> None:
 
 
 def test_reads_sitemap_and_adds_discovered_pages(monkeypatch) -> None:
-    monkeypatch.setattr(crawler_module, "validate_url", lambda value: value.split("#", 1)[0])
+    monkeypatch.setattr(
+        crawler_module,
+        "validate_url_and_resolve",
+        lambda value: (value.split("#", 1)[0], ("93.184.216.34",)),
+    )
 
     def handler(request: httpx.Request) -> httpx.Response:
         if request.url.path == "/robots.txt":
@@ -102,7 +126,11 @@ def test_reads_sitemap_and_adds_discovered_pages(monkeypatch) -> None:
 
 
 def test_frontier_limit_skips_excess_sitemap_urls(monkeypatch) -> None:
-    monkeypatch.setattr(crawler_module, "validate_url", lambda value: value.split("#", 1)[0])
+    monkeypatch.setattr(
+        crawler_module,
+        "validate_url_and_resolve",
+        lambda value: (value.split("#", 1)[0], ("93.184.216.34",)),
+    )
 
     def handler(request: httpx.Request) -> httpx.Response:
         if request.url.path == "/robots.txt":
@@ -139,7 +167,11 @@ def test_frontier_limit_skips_excess_sitemap_urls(monkeypatch) -> None:
 
 
 def test_duplicate_sitemap_urls_do_not_consume_frontier_capacity(monkeypatch) -> None:
-    monkeypatch.setattr(crawler_module, "validate_url", lambda value: value.split("#", 1)[0])
+    monkeypatch.setattr(
+        crawler_module,
+        "validate_url_and_resolve",
+        lambda value: (value.split("#", 1)[0], ("93.184.216.34",)),
+    )
 
     def handler(request: httpx.Request) -> httpx.Response:
         if request.url.path == "/robots.txt":
@@ -189,7 +221,11 @@ def test_crawler_validates_max_queued_urls() -> None:
 
 
 def test_sitemap_dtd_is_rejected(monkeypatch) -> None:
-    monkeypatch.setattr(crawler_module, "validate_url", lambda value: value.split("#", 1)[0])
+    monkeypatch.setattr(
+        crawler_module,
+        "validate_url_and_resolve",
+        lambda value: (value.split("#", 1)[0], ("93.184.216.34",)),
+    )
 
     def handler(request: httpx.Request) -> httpx.Response:
         if request.url.path == "/robots.txt":
@@ -203,7 +239,11 @@ def test_sitemap_dtd_is_rejected(monkeypatch) -> None:
 
 
 def test_network_failure_is_returned_as_crawl_error(monkeypatch) -> None:
-    monkeypatch.setattr(crawler_module, "validate_url", lambda value: value.split("#", 1)[0])
+    monkeypatch.setattr(
+        crawler_module,
+        "validate_url_and_resolve",
+        lambda value: (value.split("#", 1)[0], ("93.184.216.34",)),
+    )
 
     def handler(request: httpx.Request) -> httpx.Response:
         raise httpx.ConnectError("network unavailable", request=request)
@@ -215,7 +255,11 @@ def test_network_failure_is_returned_as_crawl_error(monkeypatch) -> None:
 
 
 def test_pauses_when_robots_file_exceeds_safety_limit(monkeypatch) -> None:
-    monkeypatch.setattr(crawler_module, "validate_url", lambda value: value.split("#", 1)[0])
+    monkeypatch.setattr(
+        crawler_module,
+        "validate_url_and_resolve",
+        lambda value: (value.split("#", 1)[0], ("93.184.216.34",)),
+    )
     requests: list[str] = []
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -231,7 +275,11 @@ def test_pauses_when_robots_file_exceeds_safety_limit(monkeypatch) -> None:
 
 
 def test_rejects_dtd_even_when_it_appears_after_initial_xml_bytes(monkeypatch) -> None:
-    monkeypatch.setattr(crawler_module, "validate_url", lambda value: value.split("#", 1)[0])
+    monkeypatch.setattr(
+        crawler_module,
+        "validate_url_and_resolve",
+        lambda value: (value.split("#", 1)[0], ("93.184.216.34",)),
+    )
 
     def handler(request: httpx.Request) -> httpx.Response:
         if request.url.path == "/robots.txt":

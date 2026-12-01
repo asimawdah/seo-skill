@@ -14,7 +14,8 @@ import httpx
 
 from seoskill.html_parser import parse_html
 from seoskill.models import CrawlError, CrawlResult, PageData
-from seoskill.safety import UnsafeURLError, validate_url
+from seoskill.safety import UnsafeURLError, validate_url_and_resolve
+from seoskill.transport import PinnedHTTPTransport
 
 USER_AGENT = "SEO-SkillBot/0.1 (+https://github.com/asimawdah/seo-skill)"
 REDIRECT_CODES = {301, 302, 303, 307, 308}
@@ -61,6 +62,8 @@ class Crawler:
         self.timeout = timeout
         self.max_bytes = max_bytes
         self.rate_limit_ms = rate_limit_ms
+        # A caller-supplied transport is trusted; the built-in default below
+        # is the only transport that guarantees DNS-pinned connections.
         self._transport = transport
         self._last_request = 0.0
         self._root_host = ""
@@ -68,11 +71,12 @@ class Crawler:
         self._robots = RobotFileParser()
         self._robots_delay = 0.0
         self._client: httpx.Client | None = None
+        self._active_transport: PinnedHTTPTransport | None = None
 
     def crawl(self, target_url: str) -> CrawlResult:
         started = time.monotonic()
         started_at = datetime.now(UTC).isoformat()
-        normalized = validate_url(target_url)
+        normalized, _ = validate_url_and_resolve(target_url)
         parts = urlsplit(normalized)
         self._root_host = (parts.hostname or "").lower()
         self._root_port = parts.port
@@ -84,13 +88,19 @@ class Crawler:
         robots_text = ""
         final_url = normalized
 
+        active_transport = (
+            self._transport if self._transport is not None else PinnedHTTPTransport()
+        )
+        self._active_transport = (
+            active_transport if isinstance(active_transport, PinnedHTTPTransport) else None
+        )
         with httpx.Client(
             timeout=httpx.Timeout(self.timeout),
             follow_redirects=False,
             headers={"User-Agent": USER_AGENT, "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"},
             limits=httpx.Limits(max_connections=4, max_keepalive_connections=2),
             trust_env=False,
-            transport=self._transport,
+            transport=active_transport,
         ) as client:
             self._client = client
             robots_url = urljoin(normalized, "/robots.txt")
@@ -212,17 +222,20 @@ class Crawler:
             if queue:
                 skipped += len(queue)
             self._client = None
+            self._active_transport = None
 
         return self._result(normalized, final_url, started_at, started, pages, errors, sitemap_urls, robots_status, skipped)
 
     def _fetch(self, url: str, *, max_redirects: int, max_bytes: int) -> _FetchResult:
         if self._client is None:
             raise RuntimeError("Crawler client is not initialized")
-        current = validate_url(url)
+        current, addresses = validate_url_and_resolve(url)
         redirects: list[str] = []
         for redirect_count in range(max_redirects + 1):
             if not self._same_site(current):
                 raise UnsafeURLError("Cross-site redirects are not followed")
+            if self._active_transport is not None:
+                self._active_transport.pin_url(current, addresses)
             self._wait_before_request()
             started = time.monotonic()
             with self._client.stream("GET", current) as response:
@@ -249,11 +262,12 @@ class Crawler:
                 return _FetchResult(status, headers, response_url, bytes(body), elapsed_ms, truncated, redirects)
             if redirect_count >= max_redirects:
                 raise ValueError(f"Exceeded {max_redirects} redirects")
-            next_url = validate_url(urljoin(current, location))
+            next_url, next_addresses = validate_url_and_resolve(urljoin(current, location))
             if not self._same_site(next_url):
                 raise UnsafeURLError("Cross-site redirects are not followed")
             redirects.append(next_url)
             current = next_url
+            addresses = next_addresses
         raise ValueError("Redirect handling failed")
 
     def _discover_sitemaps(self, base_url: str, robots_text: str) -> list[str]:
