@@ -1,7 +1,8 @@
+import socket
+
 import httpcore
 import httpx
 import pytest
-import socket
 
 import seoskill.safety as safety_module
 from seoskill.safety import validate_url_and_resolve

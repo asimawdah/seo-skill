@@ -62,6 +62,8 @@ class Crawler:
         self.timeout = timeout
         self.max_bytes = max_bytes
         self.rate_limit_ms = rate_limit_ms
+        # A caller-supplied transport is trusted; the built-in default below
+        # is the only transport that guarantees DNS-pinned connections.
         self._transport = transport
         self._last_request = 0.0
         self._root_host = ""
@@ -86,7 +88,9 @@ class Crawler:
         robots_text = ""
         final_url = normalized
 
-        active_transport = self._transport or PinnedHTTPTransport()
+        active_transport = (
+            self._transport if self._transport is not None else PinnedHTTPTransport()
+        )
         self._active_transport = (
             active_transport if isinstance(active_transport, PinnedHTTPTransport) else None
         )
