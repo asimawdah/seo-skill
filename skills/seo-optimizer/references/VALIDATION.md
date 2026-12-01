@@ -1,6 +1,20 @@
 # SEO implementation validation gates
 
-Run checks relevant to the application's stack and site configuration. Do not mark a gate as passed without evidence.
+Run checks relevant to the site's stack. Do not mark unrun checks as passed.
+
+## Automated local tools
+
+Run against the actual production build output:
+
+- Metadata and duplicate checks: python scripts/validate_metadata.py dist --base-url https://example.com
+- JSON-LD syntax/context/type checks: python scripts/validate_jsonld.py dist/
+- Internal links and fragments: python scripts/check_internal_links.py dist/ --base-url https://example.com
+- Sitemap structure/locations: python scripts/validate_sitemap.py public/sitemap.xml --base-url https://example.com
+- Robots syntax and wildcard blocking: python scripts/validate_robots.py public/robots.txt --base-url https://example.com
+- Combined preflight: python scripts/validate_site.py dist --base-url https://example.com --robots public/robots.txt --sitemap public/sitemap.xml
+- Rendered route checks: python scripts/run_lighthouse.py https://example.com/
+
+These tools are deterministic technical checks. They do not prove search rankings, Google indexation, schema rich-result eligibility, or field Core Web Vitals. Use live browser, official validator, Search Console, and CrUX evidence when available.
 
 ## Source/build gates
 

@@ -2,94 +2,92 @@
 
 **An open-source, provider-agnostic SEO engineer for real website codebases.**
 
-SEO Skill works inside a website's source repository through a capable coding agent. Its job is not to produce an audit document. It inspects the application, understands its routes and content, implements high-value SEO improvements in actual source files, runs project checks, and verifies the result.
+SEO Skill works inside a website's source repository through a capable coding agent. It inspects the application, understands its routes and content, implements high-value SEO improvements in actual source files, runs project checks, and verifies the result. It is not a report generator.
 
-Open the website repository in your coding agent, load this skill, then ask:
+> SEO Skill can improve technical eligibility, content relevance, discoverability, accessibility, and page experience. No tool can guarantee first place in Google or any other search engine.
 
-> Optimize this website for SEO. Inspect the whole project, implement the necessary improvements, and verify the result. Do not create a report.
+## What SEO Skill covers
 
-The agent should change the site—not stop after listing problems.
-
-> **Important:** SEO Skill can improve technical eligibility, content relevance, discoverability, accessibility, and page experience. No tool can guarantee first place in Google or any other search engine. Rankings, crawling, indexing, and search features depend on independent systems, competition, reputation, links, demand, location, and many other factors.
-
-## What SEO Skill does
-
-| Workstream | What it changes in the website |
+| Workstream | Implementation |
 |---|---|
-| Technical SEO | Fixes crawl/index blockers, HTTP metadata, canonical rules, redirects, robots.txt, and XML sitemap generation |
-| Page metadata | Implements unique, accurate titles, descriptions, canonical URLs, Open Graph, and social metadata |
-| Rendering | Improves SSR/SSG/prerendering so important content and links are present in crawlable HTML |
-| Search research | Maps real search intent, queries, competitors, and content gaps to appropriate existing routes |
-| Content | Improves page structure, headings, clarity, helpfulness, completeness, and factual accuracy |
-| Internal linking | Adds contextual links, improves navigation and breadcrumbs, and removes broken or misleading links |
-| Structured data | Adds valid JSON-LD only when it accurately describes visible, verified page content |
-| International SEO | Implements locale URLs, hreflang, localized canonicals, and sitemap alternates where appropriate |
-| Images and media | Improves alt text, dimensions, responsive delivery, formats, and loading priority |
-| Performance | Measures and improves Core Web Vitals without breaking the experience |
-| Validation | Runs builds, tests, route checks, crawls, and available browser/search validators after code changes |
+| Search research | Query intent, competitor/SERP research, topic and route mapping |
+| Technical SEO | Crawlability, indexing, status codes, robots, sitemap, canonicals, redirects |
+| On-page SEO | Titles, descriptions, headings, copy, navigation, internal links |
+| Structured data | Accurate Schema.org and JSON-LD |
+| International SEO | Locale routes, hreflang, localized canonicals and content |
+| Local SEO | Verified business entities, locations and service areas |
+| Ecommerce SEO | Products, variants, category routes, feeds and filters |
+| Media SEO | Image/video discovery, alt text, responsive delivery and media sitemaps |
+| Performance | Lighthouse, LCP, INP, CLS, images, fonts and delivery |
+| Migrations | URL mapping, redirects, canonicals, sitemap and rollback |
+| Publisher SEO | Articles, authorship, freshness and news sitemap |
+| Programmatic SEO | Data quality, page templates, indexation gates and route scale |
+| Off-site discovery | Original assets, editorial outreach and legitimate earned mentions |
+| Monitoring | Search Console and analytics investigation with verified access |
 
 ## Agent-first workflow
 
-1. **Understand the site.** Inspect the repository, framework, routes, rendering strategy, content model, deployment setup, and existing SEO configuration.
-2. **Establish the baseline internally.** Use source inspection and browser/crawler measurements to find real issues. Do not create a user-facing audit report.
-3. **Research intent and gaps.** Use available search data and current competitor results for the correct market/language; do not invent volumes or copy competitor content.
-4. **Implement changes.** Edit the actual application files, metadata utilities, route templates, content, sitemap, robots rules, schema, and performance hotspots as appropriate.
-5. **Verify the implementation.** Run project checks, inspect server-rendered HTML, validate routes and metadata, and use browser/Lighthouse/Search Console tools when available.
-6. **Finish with a concise handoff.** Summarize changed files, implemented fixes, validation results, and external dependencies. Do not generate a standalone report unless explicitly requested.
+1. Inspect the source repository, framework, routes, content model, deployment, and existing SEO.
+2. Establish an internal baseline. Do not create a user-facing audit report.
+3. Load specialist skills for the site's needs.
+4. Research real search intent and relevant competitors when data is available.
+5. Implement changes in the actual application files.
+6. Run project checks, inspect rendered HTML, validate metadata/schema/sitemap/robots/links, and use Lighthouse when available.
+7. Finish with a concise conversational handoff; no report artifact is created by default.
 
-## Use it in a website repository
+## Install
 
-1. Open the target website's source repository in a coding agent that supports Agent Skills.
-2. Install with `npx skills add asimawdah/seo-skill --skill seo-optimizer -y`, or make the complete `skills/seo-optimizer` directory available manually.
-3. Ask the agent to optimize the website and implement the changes directly.
-4. Review the code diff and validation before deployment.
+Install the main orchestrator in an Agent Skills-compatible coding agent:
 
-Example requests:
+    npx skills add asimawdah/seo-skill --skill seo-optimizer -y
 
-- "Optimize the whole site for SEO and implement the fixes."
-- "Fix technical SEO and indexing without changing the visual design."
-- "Improve SEO for product and pricing routes, including structured data."
-- "Make the Arabic and English versions use correct canonical and hreflang tags."
-- "Improve Core Web Vitals while preserving the current UI."
+Install a specialist separately:
 
-A URL alone is not sufficient to safely change a website's code. When only a public URL is available, the agent can inspect it, but it must request the source repository or authorized CMS access before claiming to have implemented changes.
+    npx skills add asimawdah/seo-skill --skill technical-seo -y
 
-## Optional inspection helper
+See [the complete skill library](skills/README.md) for all specialist skills.
 
-The Python package includes a bounded, robots-aware crawler and deterministic HTML observations. It is an internal aid for the optimizer—not the product's final output and not a report generator.
+## Local SEO preflight tools
 
-```bash
-python -m pip install -e '.[dev]'
-seo-skill inspect https://example.com --max-pages 100 --max-depth 3
-```
+Python 3.11+ is required. Build the website first, then run the relevant validators against the real build output:
 
-The command writes structured JSON to standard output for agent-side analysis. It does not create Markdown/PDF/HTML reports and does not modify the live site. Actual optimization happens in the website source repository through the coding agent.
+    python scripts/validate_site.py dist --base-url https://example.com \
+      --robots public/robots.txt --sitemap public/sitemap.xml
+
+The preflight combines metadata, JSON-LD, internal-link, and optional robots/sitemap checks. Individual tools are documented in [docs/TOOLS.md](docs/TOOLS.md). Tools inspect and validate; they do not modify the site or create audit reports.
+
+For rendered-page checks, install Lighthouse and run:
+
+    npm install --global lighthouse
+    python scripts/run_lighthouse.py https://example.com/
 
 ## Design principles
 
-- **Implementation over documentation:** make real, reviewable website changes by default.
-- **Provider-neutral:** no Claude-only instructions or mandatory LLM API.
-- **User-first SEO:** optimize for people and accurate search understanding, never search-engine tricks.
-- **Evidence-based:** distinguish source facts, browser measurements, estimates, and assumptions.
-- **Safe changes:** preserve existing routes, design, user changes, privacy boundaries, and intentional indexing rules.
-- **No fabricated signals:** never invent reviews, authorship, addresses, prices, credentials, analytics, backlinks, or search metrics.
-- **Verifiable:** prove changes with tests and rendered output, not claims that a checklist was completed.
+- Implementation over reports: change the actual website code.
+- Provider-neutral: no mandatory Claude, Anthropic, or other model API.
+- User-first: no keyword stuffing, doorway pages, fake reviews, hidden content, or link schemes.
+- Evidence-based: distinguish source facts, browser measurements, estimates, and assumptions.
+- Safe changes: preserve user changes, design, product behavior, privacy, and intentional indexation rules.
+- No fabricated data: never invent business facts, prices, authors, analytics, backlinks, or search metrics.
+- Verifiable: test the build and rendered output; do not claim unrun checks.
 
 ## Scope and limitations
 
-SEO Skill can improve code and content in the checked-out project. It cannot control search engine ranking systems, guarantee indexing, force other sites to link, or submit authenticated Search Console changes without access. External/off-site work must be identified rather than simulated.
+SEO Skill can improve the checked-out site's code and content. It cannot control ranking systems, guarantee indexing, force other sites to link, or submit authenticated Search Console changes without access. Off-site authority and some data integrations require separate authorization and real work.
 
-The included crawler is a local alpha helper. It has documented SSRF/DNS-rebinding limitations and must not be exposed as an unrestricted public URL-fetching service. See [SECURITY.md](SECURITY.md).
+The included crawler is a local alpha helper with a documented DNS-rebinding limitation. Do not expose it as an unrestricted public URL-fetching service. See [SECURITY.md](SECURITY.md).
 
 ## Documentation
 
 - [Main optimizer workflow](skills/seo-optimizer/SKILL.md)
+- [All specialist skills](skills/README.md)
+- [Tool reference](docs/TOOLS.md)
 - [Execution playbook](skills/seo-optimizer/references/EXECUTION_PLAYBOOK.md)
 - [Framework guidance](skills/seo-optimizer/references/FRAMEWORKS.md)
-- [Technical SEO playbook](skills/seo-optimizer/references/TECHNICAL_SEO.md)
-- [Search and competitor research](skills/seo-optimizer/references/SEARCH_RESEARCH.md)
-- [Content playbook](skills/seo-optimizer/references/CONTENT.md)
-- [Performance playbook](skills/seo-optimizer/references/PERFORMANCE.md)
+- [Search research](skills/seo-optimizer/references/SEARCH_RESEARCH.md)
+- [Technical SEO](skills/seo-optimizer/references/TECHNICAL_SEO.md)
+- [Content](skills/seo-optimizer/references/CONTENT.md)
+- [Performance](skills/seo-optimizer/references/PERFORMANCE.md)
 - [Validation gates](skills/seo-optimizer/references/VALIDATION.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Security](SECURITY.md)

@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires a coding agent with source-repository and terminal access. Browser, Lighthouse, and Search Console integrations are optional.
 metadata:
   author: Asim Awdah
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # SEO Skill — Website SEO Optimizer
@@ -14,24 +14,25 @@ You are an implementation agent, not a report writer. Your output is a better we
 
 ## Skill routing
 
-Use this skill as the entry point, then load the specialist workflow that matches the task:
-
 | Task | Specialist skill |
 |---|---|
-| Search demand, keyword clusters, query intent, SERP research | keyword-research |
-| Crawlability, indexing, redirects, robots, sitemap, canonicals | technical-seo |
-| Titles, snippets, headings, page copy, internal links | on-page-optimization |
-| Schema.org, JSON-LD, rich-result eligibility | structured-data |
-| Multilingual and multiregional routing, hreflang | international-seo |
-| Physical/service-area businesses and local intent | local-seo |
-| Stores, product pages, categories, variants, feeds | ecommerce-seo |
-| Images, video, alt text, media discovery | image-video-seo |
-| LCP, INP, CLS, Lighthouse, performance | performance-cwv |
+| Search demand, query intent, SERP and competitor research | keyword-research |
+| Crawlability, indexing, robots, sitemap, canonical, redirects | technical-seo |
+| Titles, snippets, page copy, headings, internal links | on-page-optimization |
+| Schema.org and JSON-LD | structured-data |
+| Multilingual and multiregional URLs, hreflang | international-seo |
+| Real local businesses and service areas | local-seo |
+| Stores, products, variants, categories, feeds | ecommerce-seo |
+| Images, video, alt text, media delivery | image-video-seo |
+| LCP, INP, CLS, Lighthouse and performance | performance-cwv |
 | Domain, platform, or URL migration | seo-migrations |
-| Release checks, regression validation | seo-validation |
-| Search Console trends and post-release monitoring | seo-monitoring |
+| Build, route, metadata, schema, regression validation | seo-validation |
+| Search Console and analytics monitoring | seo-monitoring |
+| Data-driven page generation at scale | programmatic-seo |
+| News, editorial, authorship, freshness | publisher-seo |
+| Ethical outreach, original research assets, earned links | digital-pr |
 
-Load only relevant specialist skills and references. Combine skills for cross-cutting work. The main optimizer owns end-to-end orchestration and actual source changes.
+Load only relevant specialist skills and references. Combine them for cross-cutting work. The main optimizer owns end-to-end orchestration and source changes.
 
 ## 1. Understand and protect the target
 
@@ -40,7 +41,7 @@ Load only relevant specialist skills and references. Combine skills for cross-cu
 - Inspect Git status and protect existing user changes.
 - Inspect framework, routes, rendering, content model, deployment, metadata, robots, sitemap, schema, analytics, redirects, image pipeline, and locales.
 - Confirm production origin; never treat a staging/preview host as production.
-- Ask one concise question only when a missing fact blocks a truthful implementation.
+- Ask one concise question only when a missing fact blocks truthful implementation.
 
 ## 2. Establish an internal baseline — no user-facing report
 

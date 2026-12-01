@@ -2,48 +2,39 @@
 
 ## Product workflow
 
-```text
-Website source repository
-        |
-        v
-Coding agent loads SEO Skill
-        |
-        v
-Discover framework, routes, business facts, and constraints
-        |
-        v
-Internal baseline (source inspection + optional bounded crawler/browser)
-        |
-        v
-Implement improvements in real source files
-        |
-        v
-Run tests/build + inspect rendered route output
-        |
-        v
-Fix regressions and hand off verified code changes
-```
+Website source repository → coding agent loads SEO Skill → discover framework/routes/business facts → internal baseline → specialist skills → implement source changes → run local validators/build/browser checks → fix regressions → hand off verified changes.
 
-There is no default audit-report generation step. The inspection helper is optional and provides machine-readable observations only.
+There is no default audit-report generation step. The crawler and static validators are optional internal tools.
 
-## Repository map
+## Skill system
 
-- `skills/seo-optimizer/SKILL.md`: main, provider-neutral implementation workflow.
-- `skills/seo-optimizer/references/`: execution, framework, technical SEO, content, performance, and validation playbooks.
-- `AGENTS.md`: concise repository-level instructions for compatible coding agents.
-- `src/seoskill/crawler.py`: bounded HTTP crawler and robots policy.
-- `src/seoskill/safety.py`: URL and resolved-address validation.
-- `src/seoskill/html_parser.py`: static HTML extraction.
-- `src/seoskill/models.py`: page, crawl, error, and observation records.
-- `src/seoskill/analyzers.py`: deterministic technical observations.
-- `src/seoskill/cli.py`: machine-readable `inspect` helper.
+- seo-optimizer: end-to-end orchestrator.
+- keyword-research, technical-seo, on-page-optimization, structured-data: query planning and core page/index signals.
+- international-seo, local-seo, ecommerce-seo, publisher-seo, programmatic-seo: site/business model specializations.
+- image-video-seo, performance-cwv: media and user experience.
+- seo-migrations: high-risk URL/domain/platform transitions.
+- seo-validation: post-change checks.
+- seo-monitoring and digital-pr: verified external discovery and measurement workflows.
+
+Skills follow the Agent Skills directory convention: each skill is a folder containing SKILL.md, with optional references and scripts.
+
+## Tooling
+
+- scripts/validate_skill.py: validates skill manifests and local references.
+- scripts/validate_metadata.py: checks metadata on built static HTML.
+- scripts/validate_jsonld.py: checks JSON-LD syntax and basic context/type presence.
+- scripts/validate_sitemap.py: checks sitemap XML and URL constraints.
+- scripts/validate_robots.py: checks robots.txt syntax and broad blocking.
+- scripts/check_internal_links.py: validates local links and fragment IDs in static builds.
+- scripts/run_lighthouse.py: runs Lighthouse without leaving a report file in the site repository.
+- scripts/validate_site.py: runs the static validators together.
+
+The Python crawler gathers bounded observations. The analyzers convert them into deterministic internal observations. The website's own framework remains the source of truth for routing, metadata, sitemap generation, rendering, and deployment behavior.
 
 ## Separation of concerns
 
-The agent skill owns implementation strategy and actual code edits. The crawler only gathers bounded observations. The analyzer only converts those observations into structured facts or heuristics. The website's own framework remains the source of truth for routing, metadata, sitemap generation, rendering, and deployment behavior.
-
-The core does not depend on an LLM vendor. A coding agent may use its available capabilities, but any external service that receives page content must be explicitly configured and disclosed.
+The agent skill owns implementation strategy and source edits. Validators inspect generated output; they never rewrite site files. A coding agent may use its own browser/search capabilities, but any external service receiving page content must be explicitly configured and disclosed.
 
 ## Safety and limits
 
-The crawler is sequential, same-host, robots-aware, and bounded by page/depth/time/response-size limits. The current DNS validation has a documented rebinding time-of-check/time-of-use gap; it is a local helper, not a hardened hosted fetch service. See [SECURITY.md](../SECURITY.md).
+The crawler is sequential, same-host, robots-aware, and bounded by page/depth/time/response-size limits. Its URL validation has a documented DNS-rebinding time-of-check/time-of-use gap; it is a local helper, not a hardened hosted fetch service. Validators are local checks, not ranking or indexation guarantees. See [SECURITY.md](../SECURITY.md).

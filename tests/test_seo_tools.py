@@ -21,7 +21,7 @@ def run_script(name: str, *args: str) -> subprocess.CompletedProcess[str]:
 def test_skill_validator_checks_all_manifests() -> None:
     result = run_script("validate_skill.py", "--all")
     assert result.returncode == 0, result.stderr
-    assert "13 manifest(s)" in result.stdout
+    assert "16 manifest(s)" in result.stdout
 
 
 def test_metadata_validator_accepts_valid_built_page(tmp_path: Path) -> None:
@@ -132,3 +132,26 @@ def test_lighthouse_tool_documents_missing_dependency() -> None:
     result = run_script("run_lighthouse.py", "--help")
     assert result.returncode == 0
     assert "--fail-under" in result.stdout
+
+
+def test_combined_preflight_runs_selected_validators(tmp_path: Path) -> None:
+    (tmp_path / "index.html").write_text(
+        '<html lang="en"><head><title>Home</title>'
+        '<meta name="description" content="A real home page">'
+        '<link rel="canonical" href="https://example.com/">'
+        '</head><body><h1>Home</h1></body></html>',
+        encoding="utf-8",
+    )
+    robots = tmp_path / "robots.txt"
+    robots.write_text("User-agent: *\nAllow: /\n", encoding="utf-8")
+    sitemap = tmp_path / "sitemap.xml"
+    sitemap.write_text(
+        '<urlset><url><loc>https://example.com/</loc></url></urlset>',
+        encoding="utf-8",
+    )
+    result = run_script(
+        "validate_site.py", str(tmp_path), "--base-url", "https://example.com",
+        "--robots", str(robots), "--sitemap", str(sitemap),
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "5/5 checks passed" in result.stdout

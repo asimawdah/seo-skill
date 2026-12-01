@@ -27,5 +27,8 @@ Install an individual specialist:
 | seo-migrations | Domain, platform, and URL migrations |
 | seo-validation | Build, route, metadata, schema, and regression validation |
 | seo-monitoring | Search Console and analytics investigation |
+| programmatic-seo | Data-driven page generation, indexation gates, and quality at scale |
+| publisher-seo | Editorial, news, author, freshness, and news sitemap behavior |
+| digital-pr | Original assets, ethical outreach, and earned authority |
 
 The main optimizer routes to specialist skills as needed. Each specialist can also be installed and invoked independently.
