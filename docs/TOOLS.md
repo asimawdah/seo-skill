@@ -8,6 +8,16 @@ The tools below are local validators. They inspect a built site or URL and retur
 - Lighthouse CLI and a compatible Chrome/Chromium installation for live Lighthouse checks.
 - Run from the SEO Skill repository root, or pass absolute paths.
 
+## Bounded crawler
+
+Inspect a public site to collect internal observations for an SEO coding agent:
+
+    seo-skill inspect https://example.com --max-pages 100 --max-queued-urls 10000
+
+The crawler respects robots.txt, stays on the starting hostname, and enforces bounded page, depth, timeout, response-size, and queue limits. `--max-queued-urls` controls the maximum pending URLs (1-100000; default: 10000). Duplicate URLs are coalesced before they enter the queue. Sitemap expansion is capped by the same frontier limit; URLs that cannot be queued contribute to `skipped_count`.
+
+The command writes machine-readable observations to stdout for agent use. It does not create an audit report or modify the target site.
+
 ## One-command static preflight
 
 Build the website first, then run:

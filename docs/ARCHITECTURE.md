@@ -33,7 +33,7 @@ Skills follow the Agent Skills directory convention: each skill is a folder cont
 - scripts/pagespeed_insights.py: Lighthouse lab diagnostics through PageSpeed Insights.
 - scripts/crux_metrics.py: aggregated real-user field metrics.
 
-The Python crawler gathers bounded observations. The analyzers convert them into deterministic internal observations. The website's own framework remains the source of truth for routing, metadata, sitemap generation, rendering, and deployment behavior.
+The Python crawler gathers bounded observations with a deduplicated, size-limited URL frontier and capped sitemap expansion. The analyzers convert them into deterministic internal observations. The website's own framework remains the source of truth for routing, metadata, sitemap generation, rendering, and deployment behavior.
 
 ## Separation of concerns
 
