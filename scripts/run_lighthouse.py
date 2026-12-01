@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from urllib.parse import urlsplit
 
 
 def main() -> int:
@@ -18,11 +19,14 @@ def main() -> int:
     parser.add_argument("--fail-under", type=float, help="Optional minimum category score from 0 to 1")
     parser.add_argument("--lighthouse-bin", default="lighthouse", help="Lighthouse executable")
     args = parser.parse_args()
+    target = urlsplit(args.url)
+    if target.scheme not in {"http", "https"} or not target.hostname:
+        parser.error("url must be an absolute HTTP(S) URL")
     if args.fail_under is not None and not 0 <= args.fail_under <= 1:
         parser.error("--fail-under must be between 0 and 1")
-    parsed_categories = [part.strip() for part in args.categories.split(",") if part.strip()]
+    categories = [part.strip() for part in args.categories.split(",") if part.strip()]
     allowed = {"performance", "accessibility", "best-practices", "seo", "pwa"}
-    if not parsed_categories or any(item not in allowed for item in parsed_categories):
+    if not categories or any(item not in allowed for item in categories):
         parser.error("Unsupported category; use performance, accessibility, best-practices, seo, pwa")
 
     binary = shutil.which(args.lighthouse_bin)
@@ -32,10 +36,8 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="seo-skill-lighthouse-") as temporary:
         output = Path(temporary) / "lighthouse.json"
         command = [
-            binary, args.url,
-            "--output=json",
-            f"--output-path={output}",
-            f"--only-categories={','.join(parsed_categories)}",
+            binary, args.url, "--output=json", f"--output-path={output}",
+            f"--only-categories={','.join(categories)}",
             "--chrome-flags=--headless --no-sandbox",
         ]
         result = subprocess.run(command, capture_output=True, text=True, check=False)
@@ -49,18 +51,17 @@ def main() -> int:
             print(f"ERROR: Could not parse Lighthouse output: {exc}", file=sys.stderr)
             return 2
 
-    categories = payload.get("categories", {})
-    summary = {}
+    scores = {}
     failures = []
-    for name in parsed_categories:
-        category = categories.get(name)
+    for name in categories:
+        category = payload.get("categories", {}).get(name)
         if not category:
             continue
         score = category.get("score")
-        summary[name] = score
+        scores[name] = score
         if args.fail_under is not None and isinstance(score, (int, float)) and score < args.fail_under:
             failures.append(name)
-    print(json.dumps({"url": args.url, "categories": summary, "below_threshold": failures}, ensure_ascii=False))
+    print(json.dumps({"url": args.url, "categories": scores, "below_threshold": failures}, ensure_ascii=False))
     return 1 if failures else 0
 
 

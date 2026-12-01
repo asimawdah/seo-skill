@@ -12,11 +12,10 @@ from html_utils import read_html
 
 def expected_url(root: Path, file: Path, base_url: str) -> str:
     relative = file.relative_to(root)
-    path = "/" + relative.as_posix()
     if relative.name.lower() == "index.html":
         path = "/" + (relative.parent.as_posix().strip("./") + "/" if relative.parent != Path(".") else "")
-    elif path.endswith(".html"):
-        path = path[:-5]
+    else:
+        path = "/" + relative.with_suffix("").as_posix()
     return urljoin(base_url.rstrip("/") + "/", path.lstrip("/"))
 
 
@@ -41,8 +40,8 @@ def main() -> int:
     for file in files:
         page, _ = read_html(file)
         url = expected_url(args.directory, file, args.base_url)
-        noindex = any("noindex" in item.lower() or "none" in item.lower() for item in page.robots)
-        if noindex:
+        directives = {token.strip().lower() for value in page.robots for token in value.split(",")}
+        if {"noindex", "none"} & directives:
             continue
         checked += 1
         if not page.title:
@@ -63,13 +62,13 @@ def main() -> int:
             if parsed.scheme not in {"http", "https"} or not parsed.hostname:
                 errors.append(f"{url}: invalid canonical URL {page.canonical[0]!r}")
             elif parsed.hostname.lower() != base.hostname.lower():
-                errors.append(f"{url}: canonical points outside the configured host: {canonical}")
+                errors.append(f"{url}: canonical points outside configured host: {canonical}")
             elif parsed.fragment:
                 errors.append(f"{url}: canonical must not contain a fragment: {canonical}")
         if not page.lang:
             errors.append(f"{url}: missing html lang attribute")
         if not page.h1 and not args.allow_missing_h1:
-            errors.append(f"{url}: no H1 detected (review page semantics; this is not a ranking rule)")
+            errors.append(f"{url}: no H1 detected (review semantics; this is not a ranking rule)")
     for value, urls in titles.items():
         if len(urls) > 1:
             errors.append(f"duplicate title {value!r}: {', '.join(urls[:5])}")
@@ -77,7 +76,7 @@ def main() -> int:
         if len(urls) > 1:
             errors.append(f"duplicate meta description {value!r}: {', '.join(urls[:5])}")
 
-    print(f"Metadata validation: {checked} indexable HTML files checked, {len(errors)} issue(s).")
+    print(f"Metadata validation: {checked} indexable HTML file(s) checked, {len(errors)} issue(s).")
     for error in errors:
         print(f"ERROR: {error}")
     return 1 if errors else 0

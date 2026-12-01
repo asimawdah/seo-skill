@@ -3,18 +3,29 @@
 from __future__ import annotations
 
 import argparse
-import re
+import datetime as dt
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from urllib.parse import urlsplit
 
 MAX_BYTES = 52_428_800
 MAX_URLS = 50_000
-DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}(?:T.*)?$")
 
 
 def local_name(tag: str) -> str:
     return tag.rsplit("}", 1)[-1]
+
+
+def valid_lastmod(value: str) -> bool:
+    candidate = value.strip()
+    try:
+        if len(candidate) == 10:
+            dt.date.fromisoformat(candidate)
+        else:
+            dt.datetime.fromisoformat(candidate.replace("Z", "+00:00"))
+        return True
+    except ValueError:
+        return False
 
 
 def main() -> int:
@@ -39,43 +50,49 @@ def main() -> int:
     if kind not in {"urlset", "sitemapindex"}:
         print(f"ERROR: Expected urlset or sitemapindex root, got {kind!r}")
         return 1
-    expected_host = urlsplit(args.base_url).hostname.lower() if args.base_url else None
+    expected_host = None
+    if args.base_url:
+        base = urlsplit(args.base_url)
+        if base.scheme not in {"http", "https"} or not base.hostname:
+            parser.error("--base-url must be an absolute HTTP(S) URL")
+        expected_host = base.hostname.lower()
+
+    errors: list[str] = []
     locs: list[str] = []
+    expected_child = "url" if kind == "urlset" else "sitemap"
     for container in list(root):
-        expected_child = "url" if kind == "urlset" else "sitemap"
         if local_name(container.tag) != expected_child:
+            errors.append(f"Unexpected child element {local_name(container.tag)!r}; expected {expected_child}")
             continue
         loc = next((child.text.strip() for child in list(container) if local_name(child.tag) == "loc" and child.text), "")
         if not loc:
-            print(f"ERROR: {expected_child} entry is missing loc")
+            errors.append(f"{expected_child} entry is missing loc")
             continue
         parsed = urlsplit(loc)
         if parsed.scheme not in {"http", "https"} or not parsed.hostname:
-            print(f"ERROR: Invalid absolute HTTP(S) loc: {loc}")
+            errors.append(f"Invalid absolute HTTP(S) loc: {loc}")
             continue
         if parsed.username or parsed.password or parsed.fragment:
-            print(f"ERROR: Credentials/fragments are not allowed in sitemap loc: {loc}")
+            errors.append(f"Credentials/fragments are not allowed in sitemap loc: {loc}")
             continue
         if expected_host and parsed.hostname.lower() != expected_host:
-            print(f"ERROR: Cross-host sitemap loc: {loc}")
+            errors.append(f"Cross-host sitemap loc: {loc}")
             continue
         if kind == "urlset":
             for child in list(container):
-                if local_name(child.tag) == "lastmod" and child.text and not DATE_RE.match(child.text.strip()):
-                    print(f"ERROR: Invalid lastmod value for {loc}: {child.text.strip()}")
-                    continue
+                if local_name(child.tag) == "lastmod" and child.text and not valid_lastmod(child.text):
+                    errors.append(f"Invalid lastmod value for {loc}: {child.text.strip()}")
         locs.append(loc)
+
     duplicates = len(locs) - len(set(locs))
     if duplicates:
-        print(f"ERROR: {duplicates} duplicate loc value(s)")
-    if kind == "urlset" and len(locs) > MAX_URLS:
-        print(f"ERROR: urlset has {len(locs)} URLs; maximum is 50,000")
-    if kind == "sitemapindex" and len(locs) > MAX_URLS:
-        print(f"ERROR: sitemap index has {len(locs)} entries; maximum is 50,000")
-    # Track errors printed during validation without producing a report artifact.
-    # Re-run structural checks here to determine process status.
-    valid = all(urlsplit(item).scheme in {"http", "https"} and urlsplit(item).hostname for item in locs)
-    if not valid or duplicates or len(locs) > MAX_URLS:
+        errors.append(f"{duplicates} duplicate loc value(s)")
+    if len(locs) > MAX_URLS:
+        errors.append(f"{kind} has {len(locs)} locations; maximum is 50,000")
+
+    for error in errors:
+        print(f"ERROR: {error}")
+    if errors:
         return 1
     print(f"Sitemap validation passed: {kind}, {len(locs)} unique location(s).")
     return 0

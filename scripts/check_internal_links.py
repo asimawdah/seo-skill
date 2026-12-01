@@ -8,18 +8,17 @@ from urllib.parse import unquote, urlsplit
 
 from html_utils import read_html
 
-
 IGNORED_SCHEMES = {"mailto", "tel", "javascript", "data", "blob"}
 
 
-def resolve_target(root: Path, href: str) -> Path | None:
+def resolve_target(root: Path, source: Path, href: str) -> Path | None:
     parsed = urlsplit(href)
     if parsed.scheme.lower() in IGNORED_SCHEMES:
         return None
+    if not parsed.path:
+        return source
     raw_path = unquote(parsed.path)
-    if not raw_path:
-        return None
-    target = (root / raw_path.lstrip("/")).resolve()
+    target = (root / raw_path.lstrip("/") if raw_path.startswith("/") else source.parent / raw_path).resolve()
     candidates = [target]
     if target.is_dir() or not target.suffix:
         candidates.extend([target / "index.html", target.with_suffix(".html")])
@@ -52,20 +51,21 @@ def main() -> int:
             parsed = urlsplit(href)
             if parsed.scheme.lower() in IGNORED_SCHEMES:
                 continue
-            if parsed.scheme and (parsed.scheme not in {"http", "https"} or parsed.hostname != origin.hostname):
+            if parsed.scheme and parsed.scheme not in {"http", "https"}:
                 continue
             if parsed.netloc and parsed.hostname and parsed.hostname.lower() != origin.hostname.lower():
                 continue
-            target = resolve_target(root, href)
+            target = resolve_target(root, source, href)
             if target is None:
                 continue
             checked += 1
-            if not target.is_file():
+            resolved = target.resolve()
+            if not resolved.is_file():
                 errors.append(f"{source.relative_to(root)}: broken internal link {href}")
                 continue
             fragment = unquote(parsed.fragment)
-            if fragment and target.resolve() in ids_by_file and fragment not in ids_by_file[target.resolve()]:
-                errors.append(f"{source.relative_to(root)}: missing fragment #{fragment} in {target.relative_to(root)}")
+            if fragment and resolved in ids_by_file and fragment not in ids_by_file[resolved]:
+                errors.append(f"{source.relative_to(root)}: missing fragment #{fragment} in {resolved.relative_to(root)}")
     print(f"Internal link check: {len(files)} HTML file(s), {checked} local link(s), {len(errors)} issue(s).")
     for error in errors:
         print(f"ERROR: {error}")

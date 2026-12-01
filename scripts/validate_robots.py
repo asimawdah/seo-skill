@@ -6,7 +6,6 @@ import argparse
 from pathlib import Path
 from urllib.parse import urlsplit
 
-
 KNOWN = {"user-agent", "allow", "disallow", "sitemap", "crawl-delay", "host"}
 
 
@@ -18,10 +17,18 @@ def main() -> int:
     args = parser.parse_args()
     if not args.robots.is_file():
         parser.error("robots.txt file does not exist")
+    expected_host = None
+    if args.base_url:
+        base = urlsplit(args.base_url)
+        if base.scheme not in {"http", "https"} or not base.hostname:
+            parser.error("--base-url must be an absolute HTTP(S) URL")
+        expected_host = base.hostname.lower()
+
     text = args.robots.read_text(encoding="utf-8", errors="replace")
     errors: list[str] = []
     warnings: list[str] = []
     current_agents: list[str] = []
+    saw_rule = False
     block_all = False
     for number, raw in enumerate(text.splitlines(), start=1):
         line = raw.split("#", 1)[0].strip()
@@ -39,8 +46,13 @@ def main() -> int:
         if key == "user-agent":
             if not value:
                 errors.append(f"line {number}: empty User-agent")
-            current_agents = [value.lower()]
+                continue
+            if saw_rule:
+                current_agents = []
+                saw_rule = False
+            current_agents.append(value.lower())
         elif key in {"allow", "disallow"}:
+            saw_rule = True
             if not current_agents:
                 warnings.append(f"line {number}: {key} appears before any User-agent")
             if key == "disallow" and value == "/" and "*" in current_agents:
@@ -49,7 +61,7 @@ def main() -> int:
             parsed = urlsplit(value)
             if parsed.scheme not in {"http", "https"} or not parsed.hostname:
                 errors.append(f"line {number}: Sitemap must be an absolute HTTP(S) URL")
-            elif args.base_url and parsed.hostname.lower() != urlsplit(args.base_url).hostname.lower():
+            elif expected_host and parsed.hostname.lower() != expected_host:
                 warnings.append(f"line {number}: Sitemap points to another host ({parsed.hostname})")
         elif key == "crawl-delay":
             try:
