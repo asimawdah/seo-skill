@@ -9,6 +9,7 @@ Run against the actual production build output:
 - Metadata and duplicate checks: python scripts/validate_metadata.py dist --base-url https://example.com
 - JSON-LD syntax/context/type checks: python scripts/validate_jsonld.py dist/
 - Internal links and fragments: python scripts/check_internal_links.py dist/ --base-url https://example.com
+- Hreflang syntax, self-reference, and local reciprocal links: python scripts/validate_hreflang.py dist/ --base-url https://example.com
 - Sitemap structure/locations: python scripts/validate_sitemap.py public/sitemap.xml --base-url https://example.com
 - Robots syntax and wildcard blocking: python scripts/validate_robots.py public/robots.txt --base-url https://example.com
 - Combined preflight: python scripts/validate_site.py dist --base-url https://example.com --robots public/robots.txt --sitemap public/sitemap.xml

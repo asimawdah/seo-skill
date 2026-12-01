@@ -39,6 +39,12 @@ Validate robots.txt and flag a wildcard full-crawl block:
 
 If a full wildcard block is deliberate (for example, a private preview), pass --allow-block-all and document why.
 
+Check hreflang syntax, self-references, and reciprocal alternates within the local build:
+
+    python scripts/validate_hreflang.py dist/ --base-url https://example.com
+
+Cross-domain alternate destinations cannot be fetched or verified by this static tool; use browser/HTTP validation for those.
+
 Check local links and fragment IDs:
 
     python scripts/check_internal_links.py dist/ --base-url https://example.com

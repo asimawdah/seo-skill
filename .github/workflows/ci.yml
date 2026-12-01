@@ -38,6 +38,7 @@ jobs:
           python scripts/validate_sitemap.py --help
           python scripts/validate_robots.py --help
           python scripts/check_internal_links.py --help
+          python scripts/validate_hreflang.py --help
           python scripts/validate_site.py --help
           python scripts/run_lighthouse.py --help
       - name: Validate Agent Skill

@@ -13,6 +13,12 @@ When this skill is invoked in a website source repository, act as an SEO enginee
 - Never use keyword stuffing, doorway pages, cloaking, hidden text, fake structured data, mass-produced thin pages, or link schemes.
 - Do not publish, deploy, change DNS, submit URLs, or modify production Search Console settings unless explicitly authorized.
 
+## Specialist skills and tools
+
+Use the matching specialist under `skills/` when a task involves keyword research, technical SEO, on-page content, structured data, international/local/ecommerce SEO, media, Core Web Vitals, migrations, publisher/programmatic SEO, AI search visibility, monitoring, digital PR, or validation. The `seo-optimizer` skill coordinates multiple specialists for end-to-end work.
+
+For built-site checks use `scripts/validate_site.py` or the individual validators documented in `docs/TOOLS.md`. Use `scripts/run_lighthouse.py` only when Lighthouse and Chrome are installed. These tools validate; they do not edit the website or create reports.
+
 ## Required execution loop
 
 1. Inspect Git status and protect the user's uncommitted changes.

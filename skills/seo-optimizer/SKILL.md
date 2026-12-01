@@ -31,6 +31,7 @@ You are an implementation agent, not a report writer. Your output is a better we
 | Data-driven page generation at scale | programmatic-seo |
 | News, editorial, authorship, freshness | publisher-seo |
 | Ethical outreach, original research assets, earned links | digital-pr |
+| AI search visibility, search crawler policy, AI answer measurement | ai-search-visibility |
 
 Load only relevant specialist skills and references. Combine them for cross-cutting work. The main optimizer owns end-to-end orchestration and source changes.
 

@@ -30,5 +30,6 @@ Install an individual specialist:
 | programmatic-seo | Data-driven page generation, indexation gates, and quality at scale |
 | publisher-seo | Editorial, news, author, freshness, and news sitemap behavior |
 | digital-pr | Original assets, ethical outreach, and earned authority |
+| ai-search-visibility | AI-assisted search discovery, crawler controls, and evidence-based measurement |
 
 The main optimizer routes to specialist skills as needed. Each specialist can also be installed and invoked independently.

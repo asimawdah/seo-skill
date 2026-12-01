@@ -21,6 +21,7 @@ SEO Skill works inside a website's source repository through a capable coding ag
 | Performance | Lighthouse, LCP, INP, CLS, images, fonts and delivery |
 | Migrations | URL mapping, redirects, canonicals, sitemap and rollback |
 | Publisher SEO | Articles, authorship, freshness and news sitemap |
+| AI search visibility | Search crawler policy, AI search discovery, and verified visibility measurement |
 | Programmatic SEO | Data quality, page templates, indexation gates and route scale |
 | Off-site discovery | Original assets, editorial outreach and legitimate earned mentions |
 | Monitoring | Search Console and analytics investigation with verified access |
@@ -81,6 +82,7 @@ The included crawler is a local alpha helper with a documented DNS-rebinding lim
 
 - [Main optimizer workflow](skills/seo-optimizer/SKILL.md)
 - [All specialist skills](skills/README.md)
+- [AI search visibility skill](skills/ai-search-visibility/SKILL.md)
 - [Tool reference](docs/TOOLS.md)
 - [Execution playbook](skills/seo-optimizer/references/EXECUTION_PLAYBOOK.md)
 - [Framework guidance](skills/seo-optimizer/references/FRAMEWORKS.md)
