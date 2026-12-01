@@ -124,3 +124,34 @@ def test_network_failure_is_returned_as_crawl_error(monkeypatch) -> None:
     assert result.crawled_count == 0
     assert result.errors
     assert "Could not read robots.txt" in result.errors[0].message
+
+
+def test_pauses_when_robots_file_exceeds_safety_limit(monkeypatch) -> None:
+    monkeypatch.setattr(crawler_module, "validate_url", lambda value: value.split("#", 1)[0])
+    requests: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requests.append(request.url.path)
+        if request.url.path == "/robots.txt":
+            return httpx.Response(200, text="User-agent: *\nAllow: /\n" + ("# padding\n" * 40_000), request=request)
+        return httpx.Response(200, headers={"content-type": "text/html"}, text=HOME, request=request)
+
+    result = Crawler(rate_limit_ms=0, transport=httpx.MockTransport(handler)).crawl("https://example.com/")
+    assert result.crawled_count == 0
+    assert requests == ["/robots.txt"]
+    assert "exceeded" in result.errors[0].message
+
+
+def test_rejects_dtd_even_when_it_appears_after_initial_xml_bytes(monkeypatch) -> None:
+    monkeypatch.setattr(crawler_module, "validate_url", lambda value: value.split("#", 1)[0])
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/robots.txt":
+            return httpx.Response(404, request=request)
+        if request.url.path == "/sitemap.xml":
+            xml = "<?xml version='1.0'?>" + (" " * 5000) + '<!DOCTYPE urlset [<!ENTITY x "boom">]><urlset/>'
+            return httpx.Response(200, headers={"content-type": "application/xml"}, text=xml, request=request)
+        return httpx.Response(200, headers={"content-type": "text/html"}, text=HOME, request=request)
+
+    result = Crawler(max_pages=1, max_depth=0, rate_limit_ms=0, transport=httpx.MockTransport(handler)).crawl("https://example.com/")
+    assert any("DTD and entity" in item.message for item in result.errors)

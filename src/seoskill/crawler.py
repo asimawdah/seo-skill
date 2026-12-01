@@ -93,6 +93,8 @@ class Crawler:
             try:
                 robots_response = self._fetch(robots_url, max_redirects=3, max_bytes=256_000)
                 robots_status = robots_response.status_code
+                if robots_response.truncated:
+                    raise ValueError("robots.txt exceeded the 256 KB safety limit")
                 self._robots.set_url(robots_response.url)
                 if 200 <= robots_status < 300:
                     robots_text = robots_response.body.decode("utf-8", errors="replace")
@@ -275,7 +277,10 @@ class Crawler:
                 errors.append(CrawlError(sitemap_url, f"Sitemap returned HTTP {response.status_code}"))
                 return []
             raw = response.body
-            upper_sample = raw[:4096].upper()
+            if response.truncated:
+                raise ValueError("Sitemap exceeded the 1 MB safety limit")
+            # The response is bounded to 1 MB, so inspect the entire document for DTDs.
+            upper_sample = raw.upper()
             if b"<!DOCTYPE" in upper_sample or b"<!ENTITY" in upper_sample:
                 raise ValueError("DTD and entity declarations are not accepted in sitemaps")
             root = ET.fromstring(raw)

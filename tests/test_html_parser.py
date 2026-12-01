@@ -39,3 +39,13 @@ def test_counts_invalid_json_ld_and_multiple_types() -> None:
     )
     assert page.schema_errors == 1
     assert page.schema_types == ["Product", "Offer", "Thing"]
+
+
+def test_excludes_script_style_and_template_content_from_word_count() -> None:
+    page = parse_html(
+        "<script>tracking pixels analytics dashboard</script>"
+        "<style>large css layout responsive grid typography</style>"
+        "<template>hidden component sample text</template>"
+        "<p>Visible page copy</p>"
+    )
+    assert page.word_count == 3

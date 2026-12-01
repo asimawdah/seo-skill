@@ -33,10 +33,13 @@ class SEOHTMLParser(HTMLParser):
         self._anchor_depth = 0
         self._anchor_index: int | None = None
         self._anchor_parts: list[str] = []
+        self._excluded_text_depth = 0
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         values = {key.lower(): value for key, value in attrs}
         tag = tag.lower()
+        if tag in {"script", "style", "template", "noscript"}:
+            self._excluded_text_depth += 1
         if tag == "html":
             self.html_lang = values.get("lang")
         elif tag == "meta":
@@ -73,6 +76,8 @@ class SEOHTMLParser(HTMLParser):
 
     def handle_endtag(self, tag: str) -> None:
         tag = tag.lower()
+        if tag in {"script", "style", "template", "noscript"} and self._excluded_text_depth:
+            self._excluded_text_depth -= 1
         if tag == "title" and self._title_depth:
             self._title_depth -= 1
         elif tag == self._heading and self._heading is not None:
@@ -108,7 +113,8 @@ class SEOHTMLParser(HTMLParser):
             self._jsonld_parts.append(data)
         if self._anchor_depth:
             self._anchor_parts.append(data)
-        self._text_parts.append(data)
+        if not self._excluded_text_depth:
+            self._text_parts.append(data)
 
     def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         self.handle_starttag(tag, attrs)
