@@ -21,7 +21,7 @@ def run_script(name: str, *args: str) -> subprocess.CompletedProcess[str]:
 def test_skill_validator_checks_all_manifests() -> None:
     result = run_script("validate_skill.py", "--all")
     assert result.returncode == 0, result.stderr
-    assert "16 manifest(s)" in result.stdout
+    assert "17 manifest(s)" in result.stdout
 
 
 def test_metadata_validator_accepts_valid_built_page(tmp_path: Path) -> None:
@@ -145,13 +145,41 @@ def test_combined_preflight_runs_selected_validators(tmp_path: Path) -> None:
     robots = tmp_path / "robots.txt"
     robots.write_text("User-agent: *\nAllow: /\n", encoding="utf-8")
     sitemap = tmp_path / "sitemap.xml"
-    sitemap.write_text(
-        '<urlset><url><loc>https://example.com/</loc></url></urlset>',
-        encoding="utf-8",
-    )
+    sitemap.write_text('<urlset><url><loc>https://example.com/</loc></url></urlset>', encoding="utf-8")
     result = run_script(
         "validate_site.py", str(tmp_path), "--base-url", "https://example.com",
         "--robots", str(robots), "--sitemap", str(sitemap),
     )
     assert result.returncode == 0, result.stdout + result.stderr
     assert "5/5 checks passed" in result.stdout
+
+
+def test_hreflang_validator_accepts_reciprocal_local_alternates(tmp_path: Path) -> None:
+    root = tmp_path / "dist"
+    (root / "ar").mkdir(parents=True)
+    (root / "index.html").write_text(
+        '<html lang="en"><head>'
+        '<link rel="alternate" hreflang="en" href="https://example.com/">'
+        '<link rel="alternate" hreflang="ar" href="https://example.com/ar/">'
+        '</head><body>English</body></html>', encoding="utf-8",
+    )
+    (root / "ar" / "index.html").write_text(
+        '<html lang="ar"><head>'
+        '<link rel="alternate" hreflang="en" href="https://example.com/">'
+        '<link rel="alternate" hreflang="ar" href="https://example.com/ar/">'
+        '</head><body>العربية</body></html>', encoding="utf-8",
+    )
+    result = run_script("validate_hreflang.py", str(root), "--base-url", "https://example.com")
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_hreflang_validator_detects_missing_reciprocal_link(tmp_path: Path) -> None:
+    root = tmp_path / "dist"
+    (root / "ar").mkdir(parents=True)
+    (root / "index.html").write_text(
+        '<link rel="alternate" hreflang="ar" href="https://example.com/ar/">', encoding="utf-8",
+    )
+    (root / "ar" / "index.html").write_text("<html lang='ar'></html>", encoding="utf-8")
+    result = run_script("validate_hreflang.py", str(root), "--base-url", "https://example.com")
+    assert result.returncode == 1
+    assert "does not link back" in result.stdout

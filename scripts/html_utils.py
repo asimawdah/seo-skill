@@ -11,6 +11,7 @@ class SEOHTMLParser(HTMLParser):
         self.title_parts: list[str] = []
         self.description: str | None = None
         self.canonical: list[str] = []
+        self.hreflang: list[tuple[str, str]] = []
         self.robots: list[str] = []
         self.lang: str | None = None
         self.h1: list[str] = []
@@ -39,8 +40,11 @@ class SEOHTMLParser(HTMLParser):
         elif tag == "link":
             rel = (values.get("rel") or "").lower().split()
             href = values.get("href")
+            hreflang = (values.get("hreflang") or "").strip()
             if "canonical" in rel and href:
                 self.canonical.append(href.strip())
+            if "alternate" in rel and hreflang and href:
+                self.hreflang.append((hreflang, href.strip()))
         elif tag in {"h1", "h2", "h3", "h4", "h5", "h6"}:
             self._heading = tag
             self._heading_parts = []
