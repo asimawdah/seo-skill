@@ -245,7 +245,6 @@ def test_url_inspection_accepts_domain_subdomains_at_argument_validation() -> No
     assert "within the configured Search Console property" not in result.stderr
 
 
-
 def test_internal_link_checker_rejects_paths_escaping_build_directory(tmp_path: Path) -> None:
     root = tmp_path / "dist"
     root.mkdir()
