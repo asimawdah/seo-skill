@@ -6,7 +6,7 @@ The core intentionally has no mandatory AI provider, browser automation, analyti
 
 | Integration | Purpose | Data boundary |
 |---|---|---|
-| Browser renderer | Inspect client-rendered content and browser-visible links | Local browser process; explicit page/time limits |
+| Browser renderer / Chrome DevTools | Inspect rendered routes, DOM, links, console, and live Lighthouse SEO signals | Local browser process; explicit page/time limits; optional integration |
 | Lighthouse / CrUX | Add lab and field performance evidence | Keep synthetic lab and field metrics distinct during implementation validation |
 | Search Console | Query search performance and indexing data | User-owned OAuth credentials; read-only by default |
 | Analytics | Add engagement and conversion context | Explicit property selection and read-only scopes |
@@ -15,4 +15,4 @@ The core intentionally has no mandatory AI provider, browser automation, analyti
 
 ## Contribution requirements
 
-New adapters should be optional extras, avoid importing provider SDKs from core modules, document permissions and data transfers, have mock-based tests, and degrade cleanly when configuration is absent. Never pass secrets or full crawl datasets to a provider unless the user explicitly configures that behavior.
+New adapters should be optional extras, avoid importing provider SDKs from core modules, document permissions and data transfers, have mock-based tests, and degrade cleanly when configuration is absent. Prefer live browser evidence when available, but keep the workflow able to fall back to source inspection, local builds, and direct HTTP checks. Never claim a Lighthouse score proves rankings or that an audit alone completes the user's optimization task. Never pass secrets or full crawl datasets to a provider unless the user explicitly configures that behavior.

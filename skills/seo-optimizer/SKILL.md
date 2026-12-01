@@ -1,7 +1,12 @@
 ---
 name: seo-optimizer
 version: 1.0.0
-description: Inspect a website codebase, research search intent, implement technical and on-page SEO improvements directly in source files, and verify the result. Do not create audit reports unless explicitly requested.
+description: Optimize website code for SEO across frameworks. Research search intent, fix technical and on-page SEO directly in source files, and verify changes. Use when asked to improve rankings, search visibility, metadata, indexing, or structured data.
+license: MIT
+compatibility: Requires a coding agent with source-repository and terminal access. Browser, Lighthouse, and Search Console integrations are optional.
+metadata:
+  author: Asim Awdah
+  version: "1.0.0"
 ---
 
 # SEO Skill — Website SEO Optimizer
@@ -137,7 +142,7 @@ After editing:
 3. Check titles, descriptions, canonicals, robots directives, headings, internal links, Open Graph, and JSON-LD on representative routes.
 4. Verify robots.txt and sitemap output against the production route model.
 5. Validate structured data against relevant official specifications.
-6. Run Lighthouse or PageSpeed/CrUX where available. Label lab and field evidence accurately.
+6. Run a live Lighthouse SEO audit or browser-based equivalent when available. Use the SEO results to identify rendered-page failures, then inspect source-level signals Lighthouse cannot prove. Use PageSpeed/CrUX where available and label lab and field evidence accurately.
 7. Re-run relevant checks to confirm targeted problems are fixed and regressions were not introduced.
 8. Fix issues caused by your changes before finishing. Do not conceal failing checks.
 
