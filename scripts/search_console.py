@@ -46,12 +46,15 @@ def request_token() -> str:
         raise RuntimeError(
             "Google auth support is optional. Install it with: python -m pip install '.[google]'"
         ) from exc
-    credentials, _ = google.auth.default(scopes=[READ_ONLY_SCOPE])
-    if not credentials.valid:
-        credentials.refresh(Request())
-    if not credentials.token:
-        raise RuntimeError("Application Default Credentials returned no access token")
-    return str(credentials.token)
+    try:
+        credentials, _ = google.auth.default(scopes=[READ_ONLY_SCOPE])
+        if not credentials.valid:
+            credentials.refresh(Request())
+        if not credentials.token:
+            raise RuntimeError("Application Default Credentials returned no access token")
+        return str(credentials.token)
+    except Exception as exc:
+        raise RuntimeError(f"Could not authenticate with Google Application Default Credentials: {type(exc).__name__}: {exc}") from exc
 
 
 def main() -> int:

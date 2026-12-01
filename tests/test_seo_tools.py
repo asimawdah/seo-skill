@@ -151,7 +151,7 @@ def test_combined_preflight_runs_selected_validators(tmp_path: Path) -> None:
         "--robots", str(robots), "--sitemap", str(sitemap),
     )
     assert result.returncode == 0, result.stdout + result.stderr
-    assert "5/5 checks passed" in result.stdout
+    assert "6/6 checks passed" in result.stdout
 
 
 def test_hreflang_validator_accepts_reciprocal_local_alternates(tmp_path: Path) -> None:

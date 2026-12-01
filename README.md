@@ -57,7 +57,7 @@ Python 3.11+ is required. Build the website first, then run the relevant validat
     python scripts/validate_site.py dist --base-url https://example.com \
       --robots public/robots.txt --sitemap public/sitemap.xml
 
-The preflight combines metadata, JSON-LD, internal-link, and optional robots/sitemap checks. Individual tools are documented in [docs/TOOLS.md](docs/TOOLS.md). Tools inspect and validate; they do not modify the site or create audit reports.
+The preflight combines metadata, JSON-LD, internal-link, Hreflang, and optional robots/sitemap checks. Individual tools are documented in [docs/TOOLS.md](docs/TOOLS.md). Tools inspect and validate; they do not modify the site or create audit reports.
 
 For rendered-page checks, install Lighthouse and run:
 

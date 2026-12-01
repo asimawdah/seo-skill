@@ -100,6 +100,14 @@ The client requests only webmasters.readonly and calls Search Analytics query. I
 
 Search Console dates use Pacific Time. Its API returns top rows, not necessarily every row; queries can be anonymized, and recent data may be incomplete. Compare equivalent finalized date ranges and interpret missing rows carefully.
 
+### Inspect an indexed URL
+
+Use URL Inspection to read Google's stored index snapshot for a URL:
+
+    python scripts/url_inspection.py --site "sc-domain:example.com" --url https://example.com/page
+
+The API uses the same Google ADC setup and webmasters.readonly scope. The URL must belong to the configured property. This endpoint reports the indexed version, not a live test of the current deployment; live rendering and current HTTP behavior must be checked separately. It does not request indexing or submit URLs.
+
 ## Credentials and privacy
 
 - Never put API keys, OAuth tokens, service-account JSON, or credentials in the website repository.
