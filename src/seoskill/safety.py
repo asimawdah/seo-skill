@@ -12,10 +12,17 @@ class UnsafeURLError(ValueError):
 
 
 def validate_url(raw_url: str) -> str:
-    """Validate and normalize an HTTP(S) URL, rejecting local/private destinations.
+    """Validate and normalize an HTTP(S) URL, rejecting non-public destinations."""
+    normalized, _ = validate_url_and_resolve(raw_url)
+    return normalized
 
-    This is defense in depth for a local CLI. A network service must additionally pin
-    connections to validated IPs or enforce outbound network policy to prevent DNS rebinding.
+
+def validate_url_and_resolve(raw_url: str) -> tuple[str, tuple[str, ...]]:
+    """Validate a URL and return the exact public IPs resolved during that validation.
+
+    Callers that open network connections must use the returned addresses for the
+    socket connection. Resolving the hostname again in the HTTP client would re-open
+    a DNS-rebinding time-of-check/time-of-use gap.
     """
     if not raw_url or len(raw_url) > 4096:
         raise UnsafeURLError("URL is empty or exceeds 4096 characters")
@@ -45,20 +52,38 @@ def validate_url(raw_url: str) -> str:
     if literal is not None:
         if not _is_public_ip(literal):
             raise UnsafeURLError("Private, loopback, link-local, and reserved IPs are blocked")
+        addresses = (literal.compressed,)
     else:
+        destination_port = port or (443 if parts.scheme.lower() == "https" else 80)
         try:
-            addresses = socket.getaddrinfo(host, port or (443 if parts.scheme == "https" else 80))
+            resolved_records = socket.getaddrinfo(
+                host, destination_port, type=socket.SOCK_STREAM
+            )
         except socket.gaierror as exc:
             raise UnsafeURLError(f"Could not resolve hostname: {host}") from exc
-        if not addresses:
+        if not resolved_records:
             raise UnsafeURLError(f"Hostname resolved to no addresses: {host}")
-        for address in addresses:
-            resolved = ipaddress.ip_address(address[4][0].split("%", 1)[0])
+
+        validated: list[str] = []
+        for record in resolved_records:
+            try:
+                resolved = ipaddress.ip_address(record[4][0].split("%", 1)[0])
+            except (IndexError, ValueError) as exc:
+                raise UnsafeURLError(f"Hostname returned an invalid address: {host}") from exc
             if not _is_public_ip(resolved):
                 raise UnsafeURLError(f"Hostname resolves to a non-public address: {host}")
+            address = resolved.compressed
+            if address not in validated:
+                validated.append(address)
+        if not validated:
+            raise UnsafeURLError(f"Hostname resolved to no usable addresses: {host}")
+        addresses = tuple(validated)
 
     # Fragments are client-side only and should not create duplicate crawl targets.
-    return urlunsplit((parts.scheme.lower(), parts.netloc, parts.path or "/", parts.query, ""))
+    normalized = urlunsplit(
+        (parts.scheme.lower(), parts.netloc, parts.path or "/", parts.query, "")
+    )
+    return normalized, addresses
 
 
 def _is_public_ip(address: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
