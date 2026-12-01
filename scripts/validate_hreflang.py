@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Validate hreflang link syntax, duplicates, and local reciprocal alternates in a static build."""
+"""Validate hreflang link syntax, duplicates, self references, and local reciprocity."""
 from __future__ import annotations
 
 import argparse
 import re
-from collections import defaultdict
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
@@ -33,6 +32,10 @@ def local_file(root: Path, url: str, base_host: str) -> Path | None:
     return next((item.resolve() for item in candidates if item.is_file()), None)
 
 
+def same_language(left: str, right: str) -> bool:
+    return left.casefold() == right.casefold() or left.split("-", 1)[0].casefold() == right.split("-", 1)[0].casefold()
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path, help="Built static site directory")
@@ -44,45 +47,72 @@ def main() -> int:
     root = args.directory.resolve()
     if not root.is_dir():
         parser.error("directory does not exist")
+
     pages = {}
     errors: list[str] = []
     for file in sorted(root.rglob("*.html")):
         page, _ = read_html(file)
-        url = route_url(root, file, args.base_url)
-        pages[file.resolve()] = (url, page)
+        pages[file.resolve()] = (route_url(root, file, args.base_url), page)
 
-    reverse: dict[Path, dict[str, str]] = {}
+    alternates_by_file: dict[Path, dict[str, str]] = {}
     for file, (url, page) in pages.items():
-        langs: dict[str, str] = {}
+        alternates: dict[str, str] = {}
+        duplicate_locales: set[str] = set()
+        x_default_count = 0
         for language, href in page.hreflang:
             language = language.strip()
             if not LANG_RE.fullmatch(language):
                 errors.append(f"{url}: invalid hreflang language tag {language!r}")
                 continue
-            if language in langs and langs[language] != href:
-                errors.append(f"{url}: conflicting hreflang URLs for {language}")
-            langs[language] = href
+            if language == "x-default":
+                x_default_count += 1
+            if language in alternates:
+                duplicate_locales.add(language)
+                if alternates[language] != href:
+                    errors.append(f"{url}: conflicting hreflang URLs for {language}")
+            alternates[language] = href
             target = urlsplit(urljoin(url, href))
             if target.scheme not in {"http", "https"} or not target.hostname or target.fragment:
                 errors.append(f"{url}: invalid hreflang URL for {language}: {href}")
-        if langs.count("x-default") > 1:
+        for language in sorted(duplicate_locales):
+            errors.append(f"{url}: duplicate hreflang entry for {language}")
+        if x_default_count > 1:
             errors.append(f"{url}: more than one x-default entry")
-        reverse[file] = langs
+        if alternates:
+            page_lang = page.lang or ""
+            has_self = any(
+                same_language(language, page_lang) and urljoin(url, href) == url
+                for language, href in alternates.items()
+                if language != "x-default"
+            )
+            if not page_lang:
+                errors.append(f"{url}: hreflang exists but html lang is missing")
+            elif not has_self:
+                errors.append(f"{url}: hreflang cluster is missing a self-reference for html lang {page_lang}")
+        alternates_by_file[file] = alternates
 
-    for source, alternates in reverse.items():
+    for source, alternates in alternates_by_file.items():
         source_url, source_page = pages[source]
         for language, href in alternates.items():
+            if language == "x-default":
+                continue
             destination = local_file(root, urljoin(source_url, href), base.hostname)
             if destination is None or destination not in pages or destination == source:
                 continue
-            expected_back = source_url
-            destination_alternates = reverse[destination]
-            if not any(urljoin(pages[destination][0], value) == expected_back for value in destination_alternates.values()):
+            destination_alternates = alternates_by_file[destination]
+            reciprocal = any(
+                same_language(destination_language, source_page.lang or "")
+                and urljoin(pages[destination][0], destination_href) == source_url
+                for destination_language, destination_href in destination_alternates.items()
+                if destination_language != "x-default"
+            )
+            if not reciprocal:
                 errors.append(
-                    f"{source_url}: hreflang {language} target {href} does not link back to {expected_back}"
+                    f"{source_url}: hreflang {language} target {href} does not link back using "
+                    f"the source language {source_page.lang!r}"
                 )
 
-    checked = sum(len(value) for value in reverse.values())
+    checked = sum(len(value) for value in alternates_by_file.values())
     print(f"Hreflang validation: {len(pages)} HTML file(s), {checked} alternate(s), {len(errors)} issue(s).")
     for error in errors:
         print(f"ERROR: {error}")
