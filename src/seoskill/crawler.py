@@ -160,7 +160,7 @@ class Crawler:
                     try:
                         page_encoding = fetched.headers.get("content-type", "")
                         if "charset=" in page_encoding:
-                            encoding = page_encoding.split("charset=", 1)[1].split(";", 1)[0].strip(' "'')
+                            encoding = page_encoding.split("charset=", 1)[1].split(";", 1)[0].strip(" '\"")
                         html = raw_body.decode(encoding, errors="replace")
                     except LookupError:
                         html = raw_body.decode("utf-8", errors="replace")
