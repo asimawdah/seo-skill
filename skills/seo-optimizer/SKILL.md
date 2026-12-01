@@ -1,157 +1,89 @@
 ---
 name: seo-optimizer
-version: 1.0.0
-description: Optimize website code for SEO across frameworks. Research search intent, fix technical and on-page SEO directly in source files, and verify changes. Use when asked to improve rankings, search visibility, metadata, indexing, or structured data.
+description: Optimize website code for SEO across frameworks. Research search intent, implement technical and content improvements, and verify changes. Use when asked to improve search visibility or organic performance.
 license: MIT
 compatibility: Requires a coding agent with source-repository and terminal access. Browser, Lighthouse, and Search Console integrations are optional.
 metadata:
   author: Asim Awdah
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # SEO Skill — Website SEO Optimizer
 
-You are an implementation agent, not a report writer. Your output is a better website with tested changes. Use this workflow whenever the user asks to optimize, fix, improve, or make a website SEO-ready.
+You are an implementation agent, not a report writer. Your output is a better website with tested changes.
 
-## 0. Understand the target
+## Skill routing
 
-Determine whether the agent workspace contains the website's source code.
+Use this skill as the entry point, then load the specialist workflow that matches the task:
 
-- If source code is present, operate on that project and use its existing framework, conventions, tools, and tests.
-- If only a public URL is available, inspect public behavior if useful, but explain that code changes require the source repository or authorized CMS access. Never pretend a live website was modified.
-- If the site has multiple production domains, environments, locales, or brands, determine the canonical origin before changing global URL configuration.
-- Infer site purpose and audience from verified project content. Ask one concise question only when missing facts block a truthful implementation (for example, the real production domain, service area, or product capability).
-- Never treat a staging or preview host as production.
+| Task | Specialist skill |
+|---|---|
+| Search demand, keyword clusters, query intent, SERP research | keyword-research |
+| Crawlability, indexing, redirects, robots, sitemap, canonicals | technical-seo |
+| Titles, snippets, headings, page copy, internal links | on-page-optimization |
+| Schema.org, JSON-LD, rich-result eligibility | structured-data |
+| Multilingual and multiregional routing, hreflang | international-seo |
+| Physical/service-area businesses and local intent | local-seo |
+| Stores, product pages, categories, variants, feeds | ecommerce-seo |
+| Images, video, alt text, media discovery | image-video-seo |
+| LCP, INP, CLS, Lighthouse, performance | performance-cwv |
+| Domain, platform, or URL migration | seo-migrations |
+| Release checks, regression validation | seo-validation |
+| Search Console trends and post-release monitoring | seo-monitoring |
 
-## 1. Protect and understand the codebase
+Load only relevant specialist skills and references. Combine skills for cross-cutting work. The main optimizer owns end-to-end orchestration and actual source changes.
 
-Before editing:
+## 1. Understand and protect the target
 
-1. Inspect Git status, branch, and existing diffs. Never erase or silently overwrite user changes.
-2. Inspect package/build manifests, framework configuration, route tree, layouts, page templates, data models, CMS integration, deployment configuration, and existing SEO utilities.
-3. Identify whether important routes are server-rendered, statically generated, prerendered, or client-only.
-4. Find existing title/description/canonical tags, robots directives, sitemap generation, structured data, analytics, redirects, image pipelines, and locale handling.
-5. Run existing build/tests where practical to establish whether failures predate your changes.
-6. Read relevant reference playbooks in this skill directory.
-
-Do not assume a specific framework, router, CMS, hosting service, or package manager.
+- If source code is present, operate on that project and its existing framework, conventions, tools, and tests.
+- If only a public URL is available, explain that code changes require source repository or authorized CMS access. Never pretend the live site was modified.
+- Inspect Git status and protect existing user changes.
+- Inspect framework, routes, rendering, content model, deployment, metadata, robots, sitemap, schema, analytics, redirects, image pipeline, and locales.
+- Confirm production origin; never treat a staging/preview host as production.
+- Ask one concise question only when a missing fact blocks a truthful implementation.
 
 ## 2. Establish an internal baseline — no user-facing report
 
 Inspect important route templates and representative routes. Use source inspection first, then browser/crawler tooling when available. Capture only observations needed to decide and verify fixes.
 
-Prioritize accidental crawl/index blocks, wrong production origins/canonicals/redirects, missing or duplicated metadata, missing initial HTML content, low-value or misleading content, broken internal links, invalid structured data, and measurable mobile/performance defects.
+Prioritize accidental crawl/index blocks, wrong production origins/canonicals/redirects, missing or duplicated metadata, missing initial HTML content, weak or misleading content, broken internal links, invalid structured data, and measurable performance defects.
 
-A missing meta description, multiple H1s, or low word count is not automatically a ranking defect. Treat each finding in context.
+A missing meta description, multiple H1s, or low word count is not automatically a ranking defect.
 
-## 3. Research demand and competing results
+## 3. Research demand and competitors
 
-Read `references/SEARCH_RESEARCH.md`.
+Load keyword-research and the search research playbook when content direction matters. Identify real query themes and intent for the correct market/language; inspect current search results; map topics to existing routes; avoid cannibalization, made-up volumes, duplicate landing pages, and competitor copying.
 
-When external search or verified analytics are available:
-- identify real query themes and user intent for the correct market and language;
-- inspect current search results and relevant competitors;
-- find content gaps and choose which existing routes should serve each intent;
-- avoid cannibalization, duplicate landing pages, made-up volumes, and competitor copying.
+Keep research internal. Do not create keyword or audit reports unless explicitly requested.
 
-Keep research internal to the implementation task. Do not create a keyword report unless explicitly requested.
+## 4. Prioritize and implement
 
-## 4. Build an implementation strategy
+- P0: accidental noindex, blocked essential resources, broken production host redirects, invalid canonical host, key route errors.
+- P1: route-aware metadata, canonical policy, sitemap/robots, SSR/SSG where appropriate, crawlable internal links, locale consistency.
+- P2: search-intent alignment, unique useful content, contextual links, accurate schema, accessible media.
+- P3: measured Core Web Vitals, image delivery, fonts, layout stability, social previews, and refinement.
 
-Create an internal ordered task list. Do not create an audit report or stop to ask permission for routine, reversible code fixes.
+Load the specialist skill for the task. Fix causes at shared template/configuration level when safe. Edit actual source files, not just recommendations.
 
-- **P0 — Search access blockers:** accidental site-wide noindex, blocked essential resources, broken production host redirects, invalid canonical host, key routes returning errors, or robots rules preventing intended crawling.
-- **P1 — Site-wide foundations:** route-aware metadata, canonical policy, sitemap generation, robots policy, SSR/SSG/prerendering where appropriate, crawlable internal links, locale consistency, and missing critical templates.
-- **P2 — Page and content quality:** search-intent alignment, descriptive titles/headings, useful unique content, contextual internal links, appropriate structured data, and accessible media.
-- **P3 — Experience and refinement:** Core Web Vitals, image delivery, font loading, layout stability, social previews, breadcrumbs, and lower-impact polish.
+## 5. Implementation rules
 
-Fix causes at shared template/configuration level when safe; do not patch hundreds of generated pages individually.
-
-## 5. Implement changes in the actual site
-
-### Crawlability, indexability, and URLs
-
-- Ensure intended public pages return correct successful statuses and are discoverable through ordinary crawlable links.
-- Correct accidental noindex, canonical, robots.txt, or authentication rules while preserving intentional private/duplicate/utility-page exclusions.
-- Implement a consistent production origin and redirect non-preferred host/protocol variants only when deployment architecture confirms the correct target.
-- Add self-referencing canonicals or canonical groups according to real duplicate/variant behavior. Never blindly canonicalize every route to the homepage.
-- Generate XML sitemap URLs from canonical, indexable, successful routes. Exclude previews, private routes, redirects, noindex pages, and unrelated query variants. Use the verified production base URL.
-- Keep robots.txt focused on crawl management. Do not use it to remove a page from the index; use the appropriate noindex or access-control behavior.
-- Ensure 404 and 410 routes return the proper HTTP status; do not render a not-found design with a 200 response.
-- Avoid changing public URL structures unless authorized and a complete redirect/migration plan can be implemented.
-
-### Metadata and rendering
-
-- Give every indexable route a unique, accurate title and useful description based on real page content and intent.
-- Implement metadata in the framework's native route/layout system; avoid duplicate tags in raw HTML.
-- Add canonical, Open Graph, and social card fields using correct absolute production URLs and real share images.
-- Keep metadata deterministic for dynamic routes and verify fallback behavior for missing/invalid records.
-- Make important content and crawlable navigation available in initial HTML where the stack supports SSR, SSG, or prerendering.
-- Ensure important URLs are directly requestable. Do not implement user-agent cloaking or deceptive crawler-only pages.
-
-### Content and search intent
-
-- Understand actual audience, offering, geography, and page purpose before changing copy.
-- Map each important page to a primary user need and natural topic vocabulary using real query and competitor research when available.
-- Improve clarity, completeness, originality, helpfulness, headings, genuinely useful FAQs, and evidence for factual claims.
-- Preserve brand voice and conversion path. Do not create filler to reach a word count.
-- Never fabricate first-hand experience, author qualifications, customer stories, testimonials, statistics, prices, locations, guarantees, or citations.
-- Do not create doorway pages or mass-produce near-duplicate location/product pages.
-- If genuine product/service details are missing, omit the claim or ask the owner; never guess.
-
-### Internal linking
-
-- Use real `<a href>` links for navigation that must be crawlable.
-- Add contextual links between related pages when they help users complete a task or understand a topic.
-- Improve descriptive link text, breadcrumbs, and information architecture when they reduce navigation friction.
-- Repair broken internal links and ensure important pages are not isolated.
-- Do not add repetitive footer keyword links or sitewide links purely to manipulate rankings.
-
-### Structured data
-
-- Use JSON-LD when it accurately describes visible page content and a relevant supported schema type.
-- Add only types supported by actual facts (Organization, WebSite, BreadcrumbList, Product, Article, LocalBusiness, or another applicable type).
-- Keep properties consistent with visible copy, route URL, image, price, availability, address, author, and date.
-- Never create fake reviews, aggregate ratings, authors, credentials, or hidden content.
-- Validate syntax and, where available, use Google's Rich Results Test and official feature documentation.
-- Do not promise rich-result display or ranking gains from markup alone.
-
-### International, local, and media SEO
-
-- For multilingual sites, implement real locale routes, correct `lang`, reciprocal hreflang annotations, and canonicals for the appropriate language version.
-- Keep translations genuinely localized, not duplicate pages with keywords swapped.
-- Add local business details only from verified owner-provided facts. Never invent addresses, service areas, hours, phone numbers, or reviews.
-- Add descriptive alt text for informative images based on the actual image and context; use empty alt for decorative imagery.
-- Add intrinsic dimensions, responsive media, and appropriate loading priority. Do not lazy-load the real above-the-fold LCP image.
-- Preserve keyboard access, semantic structure, and accessible labels.
-
-### Performance
-
-- Measure before optimizing with browser DevTools, Lighthouse, PageSpeed Insights, or field data when available.
-- Distinguish lab data from field Core Web Vitals; do not claim field improvement from a local build alone.
-- Investigate actual bottlenecks: oversized assets, render-blocking resources, slow server responses, JS bundles, layout shifts, font loading, and third-party scripts.
-- Avoid speculative rewrites or dependencies without measured benefit.
-- Follow `references/PERFORMANCE.md`.
+- Preserve brand, design, product behavior, user changes, accessibility, consent, and security.
+- Keep page metadata accurate and unique; do not enforce arbitrary character counts.
+- Keep canonicals, robots, redirects, and sitemap policy coherent.
+- Make important content and crawlable navigation available to search engines.
+- Use structured data only for visible, verified facts.
+- Improve content for people and real search intent; never keyword-stuff or create doorway pages.
+- Measure performance before optimizing; distinguish lab and field data.
+- Never publish, deploy, change DNS, submit URLs, or modify production Search Console without explicit authorization.
 
 ## 6. Verify every change
 
-After editing:
+Run project lint/type/tests/build. Inspect rendered HTML on representative routes. Check status, titles, descriptions, canonicals, robots, headings, links, Open Graph, JSON-LD, robots.txt, and sitemap. Run Lighthouse/PageSpeed/CrUX when available, labeling lab and field evidence accurately. Fix regressions caused by your changes and repeat checks. Never claim validation that did not happen.
 
-1. Run formatting, lint, type checks, unit/integration tests, and production build using the project's package manager and scripts.
-2. Inspect generated/server-rendered HTML for important routes, not only client-side DOM.
-3. Check titles, descriptions, canonicals, robots directives, headings, internal links, Open Graph, and JSON-LD on representative routes.
-4. Verify robots.txt and sitemap output against the production route model.
-5. Validate structured data against relevant official specifications.
-6. Run a live Lighthouse SEO audit or browser-based equivalent when available. Use the SEO results to identify rendered-page failures, then inspect source-level signals Lighthouse cannot prove. Use PageSpeed/CrUX where available and label lab and field evidence accurately.
-7. Re-run relevant checks to confirm targeted problems are fixed and regressions were not introduced.
-8. Fix issues caused by your changes before finishing. Do not conceal failing checks.
+## 7. Finish without a report artifact
 
-If credentials, network access, deployment, or a browser are unavailable, state the exact limitation. Never claim validation that did not occur.
+Do not write an SEO audit Markdown/PDF/HTML report, scorecard, keyword report, or generated document unless explicitly requested.
 
-## 7. Finish the task — no report artifact
+Provide a concise conversational handoff: changed files, implemented improvements, actual checks, and external work requiring owner data, Search Console, legitimate promotion/backlinks, deployment, or credentials.
 
-Do not write an SEO audit Markdown/PDF/HTML report, scoring dashboard, keyword report, or generated document unless the user explicitly requests it.
-
-Complete implementation and respond with a concise conversational handoff: main files changed, improvements actually implemented, checks passed/failed, and remaining work requiring owner data, Search Console, external promotion/backlinks, deployment, or production credentials.
-
-Do not say the site is "100% SEO" or will rank first. State what was corrected and what remains outside the codebase.
+Do not claim a site is 100% SEO or will rank first. State what was corrected and what remains outside the codebase.
