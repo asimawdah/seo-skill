@@ -2,6 +2,8 @@ import socket
 
 import pytest
 
+import seoskill.safety as safety_module
+
 from seoskill.safety import UnsafeURLError, validate_url, validate_url_and_resolve
 
 

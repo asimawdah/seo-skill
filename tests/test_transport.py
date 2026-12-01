@@ -2,6 +2,8 @@ import httpcore
 import httpx
 import pytest
 
+import seoskill.safety as safety_module
+from seoskill.safety import validate_url_and_resolve
 from seoskill.transport import PinnedHTTPTransport
 
 
@@ -70,6 +72,34 @@ def test_transport_dials_pinned_ip_and_preserves_tls_sni_and_host() -> None:
     assert backend.connected_port == 443
     assert backend.stream.server_hostname == "example.com"
     assert b"Host: example.com" in backend.stream.request_bytes
+
+
+def test_dns_rebinding_cannot_change_the_connected_ip(monkeypatch: pytest.MonkeyPatch) -> None:
+    dns_lookups: list[str] = []
+
+    def fake_getaddrinfo(host: str, port: int, **kwargs: object) -> list[tuple[object, ...]]:
+        dns_lookups.append(host)
+        if host != "rebinding.example":
+            raise AssertionError(f"Unexpected DNS lookup for {host}")
+        if len(dns_lookups) == 1:
+            return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", port))]
+        # A second hostname lookup would now return a private address.
+        return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("127.0.0.1", port))]
+
+    monkeypatch.setattr(safety_module.socket, "getaddrinfo", fake_getaddrinfo)
+    normalized, addresses = validate_url_and_resolve("https://rebinding.example/secret")
+
+    backend = RecordingBackend()
+    transport = PinnedHTTPTransport(backend=backend)
+    transport.pin_url(normalized, addresses)
+    with httpx.Client(transport=transport, trust_env=False) as client:
+        response = client.get(normalized)
+
+    assert response.status_code == 200
+    assert dns_lookups == ["rebinding.example"]
+    assert backend.connected_host == "93.184.216.34"
+    assert backend.stream.server_hostname == "rebinding.example"
+    assert b"Host: rebinding.example" in backend.stream.request_bytes
 
 
 def test_transport_refuses_unpinned_origins() -> None:

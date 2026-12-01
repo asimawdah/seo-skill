@@ -41,4 +41,4 @@ The agent skill owns implementation strategy and source edits. Validators inspec
 
 ## Safety and limits
 
-The crawler is sequential, same-host, robots-aware, and bounded by page/depth/time/response-size limits. Its URL validation has a documented DNS-rebinding time-of-check/time-of-use gap; it is a local helper, not a hardened hosted fetch service. Validators are local checks, not ranking or indexation guarantees. See [SECURITY.md](../SECURITY.md).
+The crawler is sequential, same-host, robots-aware, bounded by page/depth/time/response-size and queue limits, and uses a DNS-pinned HTTP transport by default. Each redirect is revalidated and pinned to its validated destination while preserving the original hostname for HTTP Host and TLS SNI. Explicit caller-supplied transport overrides are trusted and must provide equivalent safeguards. Hosted deployments should enforce network egress policy in addition to application checks. Validators are local checks, not ranking or indexation guarantees. See [SECURITY.md](../SECURITY.md).

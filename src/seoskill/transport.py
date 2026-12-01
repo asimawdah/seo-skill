@@ -5,6 +5,7 @@ from __future__ import annotations
 import ipaddress
 from collections.abc import Iterable, Iterator
 from threading import RLock
+from time import monotonic
 from urllib.parse import urlsplit
 
 import httpcore
@@ -66,13 +67,30 @@ class PinnedNetworkBackend(httpcore.SyncBackend):
             )
         # The HTTPCore origin remains the original hostname. Only the TCP dial
         # target changes, so HTTP Host and TLS SNI/certificate verification keep
-        # using the requested hostname.
-        return self._backend.connect_tcp(
-            addresses[0],
-            port,
-            timeout=timeout,
-            local_address=local_address,
-            socket_options=socket_options,
+        # using the requested hostname. Try a few validated addresses within
+        # the original connection timeout (for example, IPv6 then IPv4).
+        deadline = monotonic() + timeout if timeout is not None else None
+        last_error: Exception | None = None
+        for address in addresses[:4]:
+            attempt_timeout = timeout
+            if deadline is not None:
+                attempt_timeout = max(0.0, deadline - monotonic())
+                if attempt_timeout <= 0:
+                    break
+            try:
+                return self._backend.connect_tcp(
+                    address,
+                    port,
+                    timeout=attempt_timeout,
+                    local_address=local_address,
+                    socket_options=socket_options,
+                )
+            except (httpcore.NetworkError, httpcore.TimeoutException) as exc:
+                last_error = exc
+        if last_error is not None:
+            raise last_error
+        raise httpcore.ConnectError(
+            f"No validated IP address could be connected for {host}:{port}"
         )
 
 

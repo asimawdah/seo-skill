@@ -26,9 +26,17 @@ Current safeguards include:
 - Static internal-link validation resolves targets and rejects paths that escape the selected build directory.
 - Lighthouse runs with Chrome's sandbox enabled by default; disabling it requires an explicit `--no-sandbox` opt-in.
 
-### Important limitation: DNS rebinding
+### DNS rebinding and connection pinning
 
-The CLI checks resolved IP addresses before requesting a URL, but a normal HTTP client can perform a second DNS lookup when opening the socket. This leaves a time-of-check/time-of-use gap against a malicious DNS-rebinding host. The CLI is a local audit tool, not a hardened multi-tenant crawling service. Do not expose it as an unrestricted URL-fetching API. A hosted deployment must enforce egress policy at the network layer or use a transport that pins the connection to the exact validated IP while preserving the original host for TLS and HTTP. See the [OWASP SSRF Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html).
+The default crawler transport closes the DNS-rebinding time-of-check/time-of-use gap:
+
+- URL validation resolves the hostname and rejects the request if any returned address is non-public.
+- The validated IP addresses are passed to a custom HTTPX/HTTPCore network backend. The TCP connection is dialed to one of those exact IPs; it does not resolve the hostname again.
+- The original URL hostname remains the HTTP origin, preserving the `Host` header, TLS SNI, and certificate hostname verification.
+- Every redirect hop is resolved, checked, and pinned independently before it is requested.
+- The transport tries at most four validated addresses within the original connection timeout.
+
+The `Crawler(transport=...)` override is an explicit trusted transport injection and bypasses the built-in pinning backend. Callers that supply a custom network transport must provide equivalent destination validation and connection pinning. Hosted deployments should also use network-level egress restrictions as defense in depth. See the [OWASP SSRF Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html).
 
 ## Safe operation
 
