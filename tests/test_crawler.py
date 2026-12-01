@@ -116,6 +116,7 @@ def test_frontier_limit_skips_excess_sitemap_urls(monkeypatch) -> None:
                 "<urlset>"
                 "<url><loc>https://example.com/about</loc></url>"
                 "<url><loc>https://example.com/contact</loc></url>"
+                "<url><loc>https://example.com/extra</loc></url>"
                 "</urlset>"
             )
             return httpx.Response(200, headers={"content-type": "application/xml"}, text=xml, request=request)
@@ -134,6 +135,7 @@ def test_frontier_limit_skips_excess_sitemap_urls(monkeypatch) -> None:
         "https://example.com/about",
     }
     assert result.skipped_count == 1
+    assert any("more than 2 same-site locations" in item.message for item in result.errors)
 
 
 def test_duplicate_sitemap_urls_do_not_consume_frontier_capacity(monkeypatch) -> None:

@@ -312,9 +312,15 @@ class Crawler:
                 if element.tag.rsplit("}", 1)[-1] == "loc" and element.text:
                     candidate = _normalize_crawl_url(urljoin(sitemap_url, element.text.strip()))
                     if self._same_site(candidate):
-                        locations.append(candidate)
                         if len(locations) >= location_limit:
+                            errors.append(
+                                CrawlError(
+                                    sitemap_url,
+                                    f"Sitemap contains more than {location_limit} same-site locations; additional entries were ignored",
+                                )
+                            )
                             break
+                        locations.append(candidate)
             if is_index:
                 pages: list[str] = []
                 for child_sitemap in locations:
