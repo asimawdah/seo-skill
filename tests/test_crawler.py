@@ -64,11 +64,14 @@ def test_disallowed_robots_stops_before_fetching_pages(monkeypatch) -> None:
 
 
 def test_tracks_same_host_redirect_chain(monkeypatch) -> None:
-    monkeypatch.setattr(
-        crawler_module,
-        "validate_url_and_resolve",
-        lambda value: (value.split("#", 1)[0], ("93.184.216.34",)),
-    )
+    validated_urls: list[str] = []
+
+    def fake_validate(value: str) -> tuple[str, tuple[str, ...]]:
+        normalized = value.split("#", 1)[0]
+        validated_urls.append(normalized)
+        return normalized, ("93.184.216.34",)
+
+    monkeypatch.setattr(crawler_module, "validate_url_and_resolve", fake_validate)
 
     def handler(request: httpx.Request) -> httpx.Response:
         if request.url.path == "/robots.txt" or request.url.path == "/sitemap.xml":
@@ -81,6 +84,7 @@ def test_tracks_same_host_redirect_chain(monkeypatch) -> None:
     assert len(result.pages) == 1
     assert result.pages[0].redirect_chain == ["https://example.com/home"]
     assert result.pages[0].final_url == "https://example.com/home"
+    assert "https://example.com/home" in validated_urls
 
 
 def test_rejects_external_redirects(monkeypatch) -> None:

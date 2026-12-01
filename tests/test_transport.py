@@ -104,6 +104,40 @@ def test_dns_rebinding_cannot_change_the_connected_ip(monkeypatch: pytest.Monkey
     assert b"Host: rebinding.example" in backend.stream.request_bytes
 
 
+def test_transport_falls_back_only_to_another_validated_address() -> None:
+    class FallbackBackend(RecordingBackend):
+        def __init__(self) -> None:
+            super().__init__()
+            self.attempted_hosts: list[str] = []
+
+        def connect_tcp(
+            self,
+            host: str,
+            port: int,
+            timeout: float | None = None,
+            local_address: str | None = None,
+            socket_options=None,
+        ) -> httpcore.NetworkStream:
+            self.attempted_hosts.append(host)
+            if host == "93.184.216.34":
+                raise httpcore.ConnectError("first validated address is unavailable")
+            return super().connect_tcp(host, port, timeout, local_address, socket_options)
+
+    backend = FallbackBackend()
+    transport = PinnedHTTPTransport(backend=backend)
+    transport.pin_url(
+        "https://example.com/",
+        ("93.184.216.34", "8.8.8.8"),
+    )
+
+    with httpx.Client(transport=transport, trust_env=False) as client:
+        response = client.get("https://example.com/")
+
+    assert response.status_code == 200
+    assert backend.attempted_hosts == ["93.184.216.34", "8.8.8.8"]
+    assert backend.connected_host == "8.8.8.8"
+
+
 def test_transport_refuses_unpinned_origins() -> None:
     backend = RecordingBackend()
     transport = PinnedHTTPTransport(backend=backend)
