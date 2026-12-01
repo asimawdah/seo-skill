@@ -1,0 +1,134 @@
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPTS = ROOT / "scripts"
+
+
+def run_script(name: str, *args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [sys.executable, str(SCRIPTS / name), *args],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+def test_skill_validator_checks_all_manifests() -> None:
+    result = run_script("validate_skill.py", "--all")
+    assert result.returncode == 0, result.stderr
+    assert "13 manifest(s)" in result.stdout
+
+
+def test_metadata_validator_accepts_valid_built_page(tmp_path: Path) -> None:
+    html = tmp_path / "index.html"
+    html.write_text(
+        '<html lang="en"><head><title>Home</title>'
+        '<meta name="description" content="A real home page">'
+        '<link rel="canonical" href="https://example.com/">'
+        '</head><body><h1>Home</h1></body></html>',
+        encoding="utf-8",
+    )
+    result = run_script("validate_metadata.py", str(tmp_path), "--base-url", "https://example.com")
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_metadata_validator_detects_duplicate_titles(tmp_path: Path) -> None:
+    for route in ("index.html", "about/index.html"):
+        file = tmp_path / route
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(
+            '<html lang="en"><head><title>Same title</title>'
+            '<meta name="description" content="Unique description">'
+            f'<link rel="canonical" href="https://example.com/{route.replace("index.html", "")}">'
+            '</head><body><h1>Page</h1></body></html>',
+            encoding="utf-8",
+        )
+    result = run_script("validate_metadata.py", str(tmp_path), "--base-url", "https://example.com")
+    assert result.returncode == 1
+    assert "duplicate title" in result.stdout
+
+
+def test_jsonld_validator_accepts_valid_jsonld(tmp_path: Path) -> None:
+    (tmp_path / "index.html").write_text(
+        '<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization"}</script>',
+        encoding="utf-8",
+    )
+    result = run_script("validate_jsonld.py", str(tmp_path))
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_jsonld_validator_rejects_invalid_json(tmp_path: Path) -> None:
+    (tmp_path / "index.html").write_text(
+        '<script type="application/ld+json">{invalid}</script>',
+        encoding="utf-8",
+    )
+    result = run_script("validate_jsonld.py", str(tmp_path))
+    assert result.returncode == 1
+    assert "invalid JSON" in result.stdout
+
+
+def test_sitemap_validator_accepts_valid_urlset(tmp_path: Path) -> None:
+    sitemap = tmp_path / "sitemap.xml"
+    sitemap.write_text(
+        '<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+        '<url><loc>https://example.com/</loc><lastmod>2026-12-01</lastmod></url></urlset>',
+        encoding="utf-8",
+    )
+    result = run_script("validate_sitemap.py", str(sitemap), "--base-url", "https://example.com")
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_sitemap_validator_rejects_external_urls_and_bad_dates(tmp_path: Path) -> None:
+    sitemap = tmp_path / "sitemap.xml"
+    sitemap.write_text(
+        '<urlset><url><loc>https://other.example/page</loc><lastmod>yesterday</lastmod></url></urlset>',
+        encoding="utf-8",
+    )
+    result = run_script("validate_sitemap.py", str(sitemap), "--base-url", "https://example.com")
+    assert result.returncode == 1
+    assert "Cross-host" in result.stdout
+    assert "Invalid lastmod" in result.stdout
+
+
+def test_robots_validator_detects_wildcard_block(tmp_path: Path) -> None:
+    robots = tmp_path / "robots.txt"
+    robots.write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
+    blocked = run_script("validate_robots.py", str(robots), "--base-url", "https://example.com")
+    allowed = run_script("validate_robots.py", str(robots), "--base-url", "https://example.com", "--allow-block-all")
+    assert blocked.returncode == 1
+    assert allowed.returncode == 0
+
+
+def test_internal_link_checker_resolves_relative_and_fragment_links(tmp_path: Path) -> None:
+    root = tmp_path / "dist"
+    (root / "guide").mkdir(parents=True)
+    (root / "index.html").write_text(
+        '<a href="/guide/">Guide</a><a href="#home">Home</a><div id="home"></div>',
+        encoding="utf-8",
+    )
+    (root / "guide" / "index.html").write_text(
+        '<a href="../index.html#home">Home</a>',
+        encoding="utf-8",
+    )
+    result = run_script("check_internal_links.py", str(root), "--base-url", "https://example.com")
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_internal_link_checker_detects_missing_local_target(tmp_path: Path) -> None:
+    root = tmp_path / "dist"
+    root.mkdir()
+    (root / "index.html").write_text('<a href="/missing">Missing page</a>', encoding="utf-8")
+    result = run_script("check_internal_links.py", str(root), "--base-url", "https://example.com")
+    assert result.returncode == 1
+    assert "broken internal link" in result.stdout
+
+
+def test_lighthouse_tool_documents_missing_dependency() -> None:
+    result = run_script("run_lighthouse.py", "--help")
+    assert result.returncode == 0
+    assert "--fail-under" in result.stdout
