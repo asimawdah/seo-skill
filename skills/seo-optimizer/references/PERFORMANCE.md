@@ -2,6 +2,8 @@
 
 Measure the existing site before changing code. Keep lab data and field data separate.
 
+Use scripts/pagespeed_insights.py for lab measurements and scripts/crux_metrics.py for field measurements, as documented in [docs/TOOLS.md](../../../docs/TOOLS.md).
+
 ## Core Web Vitals targets
 
 At the 75th percentile of page loads, the current good thresholds are:

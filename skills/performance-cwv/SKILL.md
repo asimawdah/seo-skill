@@ -20,6 +20,9 @@ metadata:
 - Performance changes would remove important functionality or accessibility.
 
 ## Workflow
+
+Use scripts/pagespeed_insights.py for controlled Lighthouse lab diagnostics and scripts/crux_metrics.py for aggregated real-user field metrics. Configure API keys as described in docs/TOOLS.md. Never label lab results as field data.
+
 1. Identify production routes, devices, network conditions, and critical user flows.
 2. Collect field data from CrUX/Search Console/PageSpeed Insights when available.
 3. Run repeatable lab tests with Lighthouse/Chrome DevTools; label lab and field evidence separately.

@@ -41,6 +41,9 @@ jobs:
           python scripts/validate_hreflang.py --help
           python scripts/validate_site.py --help
           python scripts/run_lighthouse.py --help
+          python scripts/pagespeed_insights.py --help
+          python scripts/crux_metrics.py --help
+          python scripts/search_console.py --help
       - name: Validate Agent Skill
         if: matrix.python-version == '3.13'
         run: |

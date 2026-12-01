@@ -64,6 +64,50 @@ By default it checks SEO, accessibility, best practices, and performance. The su
 
 A Lighthouse score is a lab result, not a ranking prediction or field Core Web Vitals measurement. Use PageSpeed Insights/CrUX for field context where available.
 
+## PageSpeed Insights
+
+PageSpeed Insights calls Lighthouse remotely for a public URL and returns lab diagnostics:
+
+    export PAGESPEED_API_KEY="your-key"
+    python scripts/pagespeed_insights.py https://example.com/ --strategy mobile
+
+The API key is optional for limited use. The tool reports Lighthouse lab categories and selected lab metrics only. It does not use PSI's legacy field-data payload.
+
+## Chrome UX Report (CrUX) field data
+
+Create a Google Cloud API key with Chrome UX Report API enabled:
+
+    export CRUX_API_KEY="your-key"
+    python scripts/crux_metrics.py --origin https://example.com --form-factor PHONE
+    python scripts/crux_metrics.py --url https://example.com/pricing --form-factor DESKTOP
+
+CrUX contains aggregated real-user data for a rolling collection period. A URL/origin may have no record when Chrome usage is insufficient. The tool returns p75 percentiles and histograms with collection metadata.
+
+## Google Search Console — read-only
+
+Install the optional Google auth dependency:
+
+    python -m pip install '.[google]'
+
+Configure Google Application Default Credentials with the read-only webmasters scope, or use a service account explicitly granted access to the Search Console property. Then:
+
+    python scripts/search_console.py \
+      --site "sc-domain:example.com" \
+      --start-date 2026-10-01 --end-date 2026-10-31 \
+      --dimensions query,page --row-limit 1000
+
+The client requests only webmasters.readonly and calls Search Analytics query. It does not submit sitemaps, inspect URLs, change properties, or write to Search Console.
+
+Search Console dates use Pacific Time. Its API returns top rows, not necessarily every row; queries can be anonymized, and recent data may be incomplete. Compare equivalent finalized date ranges and interpret missing rows carefully.
+
+## Credentials and privacy
+
+- Never put API keys, OAuth tokens, service-account JSON, or credentials in the website repository.
+- Use environment variables for PageSpeed/CrUX API keys and standard Google ADC for Search Console.
+- Do not commit .env files or credential files.
+- Review the target property, dates, dimensions, and form factor before sharing results.
+- API tools print machine-readable observations to stdout; they do not save reports.
+
 ## Skill validation
 
 Validate every bundled Agent Skill and its local Markdown references:

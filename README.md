@@ -62,6 +62,14 @@ For rendered-page checks, install Lighthouse and run:
     npm install --global lighthouse
     python scripts/run_lighthouse.py https://example.com/
 
+## Real-world data integrations
+
+Optional PageSpeed, CrUX and Search Console clients provide separate lab/field/search evidence. They require the relevant Google API configuration and do not save API credentials in the repository:
+
+- [PageSpeed Insights lab measurements](docs/TOOLS.md#pagespeed-insights)
+- [CrUX field data](docs/TOOLS.md#chrome-ux-report-crux-field-data)
+- [Search Console read-only queries](docs/TOOLS.md#google-search-console--read-only)
+
 ## Design principles
 
 - Implementation over reports: change the actual website code.

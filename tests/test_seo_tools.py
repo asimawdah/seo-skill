@@ -183,3 +183,47 @@ def test_hreflang_validator_detects_missing_reciprocal_link(tmp_path: Path) -> N
     result = run_script("validate_hreflang.py", str(root), "--base-url", "https://example.com")
     assert result.returncode == 1
     assert "does not link back" in result.stdout
+
+def test_search_console_cli_help() -> None:
+    result = run_script("search_console.py", "--help")
+    assert result.returncode == 0
+    assert "Search Console" in result.stdout
+
+
+def test_search_console_rejects_reversed_date_range_before_auth() -> None:
+    result = run_script(
+        "search_console.py", "--site", "sc-domain:example.com",
+        "--start-date", "2026-12-02", "--end-date", "2026-12-01",
+    )
+    assert result.returncode == 2
+    assert "cannot be after" in result.stderr
+
+
+def test_pagespeed_insights_rejects_non_http_url() -> None:
+    result = run_script("pagespeed_insights.py", "file:///etc/passwd")
+    assert result.returncode == 2
+    assert "absolute HTTP(S)" in result.stderr
+
+
+def test_pagespeed_insights_help() -> None:
+    result = run_script("pagespeed_insights.py", "--help")
+    assert result.returncode == 0
+    assert "--strategy" in result.stdout
+
+
+def test_crux_requires_api_key_without_network() -> None:
+    import os
+    env = os.environ.copy()
+    env["CRUX_API_KEY"] = ""
+    result = subprocess.run(
+        [sys.executable, str(SCRIPTS / "crux_metrics.py"), "--origin", "https://example.com"],
+        cwd=ROOT, capture_output=True, text=True, check=False, env=env,
+    )
+    assert result.returncode == 2
+    assert "CRUX_API_KEY" in result.stderr
+
+
+def test_crux_help() -> None:
+    result = run_script("crux_metrics.py", "--help")
+    assert result.returncode == 0
+    assert "--form-factor" in result.stdout

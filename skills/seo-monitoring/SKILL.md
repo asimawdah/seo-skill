@@ -21,6 +21,7 @@ metadata:
 
 ## Workflow
 1. Confirm Search Console property, analytics property, country, language, device, page group, and date range.
+2. Use scripts/search_console.py with Search Console Application Default Credentials when authorized; see docs/TOOLS.md.
 2. Compare equivalent windows and annotate releases, seasonality, tracking changes, and incidents.
 3. Separate clicks, impressions, CTR, average position, conversions, crawl status, and index status.
 4. Identify affected route/query clusters rather than treating the whole domain as one page.
