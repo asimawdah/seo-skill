@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Prepare CI diagnostics
+        run: mkdir -p ci-debug
+      - name: Install dependencies
+        run: |
+          set -o pipefail
+          python -m pip install -e '.[dev]' 2>&1 | tee ci-debug/install.log
+      - name: Compile Python sources
+        run: python -m compileall -q src scripts tests
+      - name: Smoke-test validation tool entry points
+        run: |
+          python scripts/validate_metadata.py --help
+          python scripts/validate_jsonld.py --help
+          python scripts/validate_sitemap.py --help
+          python scripts/validate_robots.py --help
+          python scripts/check_internal_links.py --help
+          python scripts/validate_hreflang.py --help
+          python scripts/validate_site.py --help
+          python scripts/run_lighthouse.py --help
+          python scripts/pagespeed_insights.py --help
+          python scripts/crux_metrics.py --help
+          python scripts/search_console.py --help
+          python scripts/url_inspection.py --help
+      - name: Validate Agent Skill
+        if: matrix.python-version == '3.13'
+        run: |
+          set -o pipefail
+          python scripts/validate_skill.py --all 2>&1 | tee ci-debug/skill-validation.log
+      - name: Lint
+        if: matrix.python-version == '3.13'
+        run: |
+          set -o pipefail
+          ruff check . 2>&1 | tee ci-debug/ruff.log
+      - name: Type check
+        if: matrix.python-version == '3.13'
+        run: |
+          set -o pipefail
+          mypy src 2>&1 | tee ci-debug/mypy.log
+      - name: Test
+        run: |
+          set -o pipefail
+          pytest --cov=seoskill --cov-report=term-missing 2>&1 | tee ci-debug/pytest.log
+      - name: Build package
+        if: matrix.python-version == '3.13'
+        run: |
+          set -o pipefail
+          python -m build 2>&1 | tee ci-debug/build.log
+
+      - name: Upload CI diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-debug-${{ matrix.python-version }}
+          path: ci-debug/
+          if-no-files-found: ignore
+          retention-days: 7
