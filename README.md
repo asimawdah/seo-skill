@@ -19,7 +19,8 @@ The agent should change the site—not stop after listing problems.
 | Technical SEO | Fixes crawl/index blockers, HTTP metadata, canonical rules, redirects, robots.txt, and XML sitemap generation |
 | Page metadata | Implements unique, accurate titles, descriptions, canonical URLs, Open Graph, and social metadata |
 | Rendering | Improves SSR/SSG/prerendering so important content and links are present in crawlable HTML |
-| Content | Improves page structure, headings, search intent coverage, clarity, helpfulness, and factual completeness |
+| Search research | Maps real search intent, queries, competitors, and content gaps to appropriate existing routes |
+| Content | Improves page structure, headings, clarity, helpfulness, completeness, and factual accuracy |
 | Internal linking | Adds contextual links, improves navigation and breadcrumbs, and removes broken or misleading links |
 | Structured data | Adds valid JSON-LD only when it accurately describes visible, verified page content |
 | International SEO | Implements locale URLs, hreflang, localized canonicals, and sitemap alternates where appropriate |
@@ -31,7 +32,7 @@ The agent should change the site—not stop after listing problems.
 
 1. **Understand the site.** Inspect the repository, framework, routes, rendering strategy, content model, deployment setup, and existing SEO configuration.
 2. **Establish the baseline internally.** Use source inspection and browser/crawler measurements to find real issues. Do not create a user-facing audit report.
-3. **Choose fixes.** Prioritize blockers and high-impact shared templates. Respect the site's real business, audience, location, products, and language.
+3. **Research intent and gaps.** Use available search data and current competitor results for the correct market/language; do not invent volumes or copy competitor content.
 4. **Implement changes.** Edit the actual application files, metadata utilities, route templates, content, sitemap, robots rules, schema, and performance hotspots as appropriate.
 5. **Verify the implementation.** Run project checks, inspect server-rendered HTML, validate routes and metadata, and use browser/Lighthouse/Search Console tools when available.
 6. **Finish with a concise handoff.** Summarize changed files, implemented fixes, validation results, and external dependencies. Do not generate a standalone report unless explicitly requested.
@@ -86,7 +87,8 @@ The included crawler is a local alpha helper. It has documented SSRF/DNS-rebindi
 - [Execution playbook](skills/seo-optimizer/references/EXECUTION_PLAYBOOK.md)
 - [Framework guidance](skills/seo-optimizer/references/FRAMEWORKS.md)
 - [Technical SEO playbook](skills/seo-optimizer/references/TECHNICAL_SEO.md)
-- [Content and search-intent playbook](skills/seo-optimizer/references/CONTENT.md)
+- [Search and competitor research](skills/seo-optimizer/references/SEARCH_RESEARCH.md)
+- [Content playbook](skills/seo-optimizer/references/CONTENT.md)
 - [Performance playbook](skills/seo-optimizer/references/PERFORMANCE.md)
 - [Validation gates](skills/seo-optimizer/references/VALIDATION.md)
 - [Architecture](docs/ARCHITECTURE.md)
