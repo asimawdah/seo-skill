@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ipaddress
+from collections.abc import Iterable, Iterator
 from threading import RLock
 from urllib.parse import urlsplit
 
@@ -55,7 +56,7 @@ class PinnedNetworkBackend(httpcore.SyncBackend):
         port: int,
         timeout: float | None = None,
         local_address: str | None = None,
-        socket_options: list[tuple[int, int, int]] | None = None,
+        socket_options: Iterable[httpcore.SOCKET_OPTION] | None = None,
     ) -> httpcore.NetworkStream:
         with self._lock:
             addresses = self._pins.get((_host_key(host), port))
@@ -79,7 +80,7 @@ class _ResponseStream(httpx.SyncByteStream):
     def __init__(self, stream: httpcore.SyncByteStream) -> None:
         self._stream = stream
 
-    def __iter__(self):
+    def __iter__(self) -> Iterator[bytes]:
         try:
             yield from self._stream
         except httpcore.TimeoutException as exc:
