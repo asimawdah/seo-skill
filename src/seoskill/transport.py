@@ -57,7 +57,12 @@ class PinnedNetworkBackend(httpcore.SyncBackend):
         port: int,
         timeout: float | None = None,
         local_address: str | None = None,
-        socket_options: Iterable[httpcore.SOCKET_OPTION] | None = None,
+        socket_options: Iterable[
+            tuple[int, int, int]
+            | tuple[int, int, bytes | bytearray]
+            | tuple[int, int, None, int]
+        ]
+        | None = None,
     ) -> httpcore.NetworkStream:
         with self._lock:
             addresses = self._pins.get((_host_key(host), port))
