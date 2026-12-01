@@ -60,6 +60,11 @@ def main() -> int:
                 continue
             checked += 1
             resolved = target.resolve()
+            if not resolved.is_relative_to(root):
+                errors.append(
+                    f"{source.relative_to(root)}: internal link escapes build directory: {href}"
+                )
+                continue
             if not resolved.is_file():
                 errors.append(f"{source.relative_to(root)}: broken internal link {href}")
                 continue
