@@ -59,9 +59,17 @@ def test_cli_handles_fatal_input_and_network_errors(monkeypatch) -> None:
     assert cli_module.main(["inspect", "http://localhost"]) == 2
 
 
-def test_cli_rejects_invalid_limits() -> None:
+@pytest.mark.parametrize(
+    ("option", "value"),
+    [
+        ("--max-pages", "0"),
+        ("--max-queued-urls", "0"),
+        ("--max-queued-urls", "100001"),
+    ],
+)
+def test_cli_rejects_invalid_limits(option: str, value: str) -> None:
     with pytest.raises(SystemExit) as error:
-        cli_module.main(["inspect", "https://example.com", "--max-pages", "0"])
+        cli_module.main(["inspect", "https://example.com", option, value])
     assert error.value.code == 2
 
 

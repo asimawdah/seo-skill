@@ -19,7 +19,8 @@ Current safeguards include:
 - Each redirect is validated and cross-site redirects are not followed.
 - Crawling is restricted to the exact initial hostname. Cross-host redirects are refused; start the audit from the site's intended canonical hostname.
 - Automatic redirect following and ambient environment proxy settings are disabled.
-- Request timeouts, response byte limits, page limits, depth limits, and a per-request delay are configurable and bounded by the CLI.
+- Request timeouts, response byte limits, page limits, depth limits, pending frontier size, and a per-request delay are configurable and bounded by the CLI.
+- Sitemap expansion is capped per crawl frontier; duplicate URLs are coalesced before they can consume queue capacity.
 - `robots.txt` is enforced by default. If it cannot be read reliably, the crawler pauses rather than assuming permission.
 - XML DTD/entity declarations are rejected before sitemap parsing.
 - Static internal-link validation resolves targets and rejects paths that escape the selected build directory.

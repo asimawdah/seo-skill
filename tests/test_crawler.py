@@ -1,4 +1,5 @@
 import httpx
+import pytest
 
 import seoskill.crawler as crawler_module
 from seoskill.crawler import Crawler
@@ -98,6 +99,93 @@ def test_reads_sitemap_and_adds_discovered_pages(monkeypatch) -> None:
     result = Crawler(max_pages=2, max_depth=0, rate_limit_ms=0, transport=httpx.MockTransport(handler)).crawl("https://example.com/")
     assert "https://example.com/sitemap.xml" in result.sitemap_urls
     assert {page.url for page in result.pages} == {"https://example.com/", "https://example.com/about"}
+
+
+def test_frontier_limit_skips_excess_sitemap_urls(monkeypatch) -> None:
+    monkeypatch.setattr(crawler_module, "validate_url", lambda value: value.split("#", 1)[0])
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/robots.txt":
+            return httpx.Response(
+                200,
+                text="User-agent: *\nAllow: /\nSitemap: https://example.com/sitemap.xml",
+                request=request,
+            )
+        if request.url.path == "/sitemap.xml":
+            xml = (
+                "<urlset>"
+                "<url><loc>https://example.com/about</loc></url>"
+                "<url><loc>https://example.com/contact</loc></url>"
+                "<url><loc>https://example.com/extra</loc></url>"
+                "</urlset>"
+            )
+            return httpx.Response(200, headers={"content-type": "application/xml"}, text=xml, request=request)
+        return httpx.Response(200, headers={"content-type": "text/html"}, text=HOME, request=request)
+
+    result = Crawler(
+        max_pages=10,
+        max_depth=0,
+        max_queued_urls=2,
+        rate_limit_ms=0,
+        transport=httpx.MockTransport(handler),
+    ).crawl("https://example.com/")
+
+    assert {page.url for page in result.pages} == {
+        "https://example.com/",
+        "https://example.com/about",
+    }
+    assert result.skipped_count == 1
+    assert any("more than 2 same-site locations" in item.message for item in result.errors)
+
+
+def test_duplicate_sitemap_urls_do_not_consume_frontier_capacity(monkeypatch) -> None:
+    monkeypatch.setattr(crawler_module, "validate_url", lambda value: value.split("#", 1)[0])
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/robots.txt":
+            return httpx.Response(
+                200,
+                text="User-agent: *\nAllow: /\nSitemap: https://example.com/sitemap.xml",
+                request=request,
+            )
+        if request.url.path == "/sitemap.xml":
+            xml = (
+                "<urlset>"
+                "<url><loc>https://example.com/about</loc></url>"
+                "<url><loc>https://example.com/about</loc></url>"
+                "<url><loc>https://example.com/about</loc></url>"
+                "<url><loc>https://example.com/about</loc></url>"
+                "<url><loc>https://example.com/contact</loc></url>"
+                "<url><loc>https://example.com/faq</loc></url>"
+                "<url><loc>https://example.com/extra</loc></url>"
+                "</urlset>"
+            )
+            return httpx.Response(200, headers={"content-type": "application/xml"}, text=xml, request=request)
+        return httpx.Response(200, headers={"content-type": "text/html"}, text=HOME, request=request)
+
+    result = Crawler(
+        max_pages=10,
+        max_depth=0,
+        max_queued_urls=4,
+        rate_limit_ms=0,
+        transport=httpx.MockTransport(handler),
+    ).crawl("https://example.com/")
+
+    assert len(result.pages) == 4
+    assert {page.url for page in result.pages} == {
+        "https://example.com/",
+        "https://example.com/about",
+        "https://example.com/contact",
+        "https://example.com/faq",
+    }
+    assert result.skipped_count == 1
+
+
+def test_crawler_validates_max_queued_urls() -> None:
+    with pytest.raises(ValueError, match="max_queued_urls"):
+        Crawler(max_queued_urls=0)
+    with pytest.raises(ValueError, match="max_queued_urls"):
+        Crawler(max_queued_urls=100_001)
 
 
 def test_sitemap_dtd_is_rejected(monkeypatch) -> None:
