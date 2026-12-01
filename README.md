@@ -39,9 +39,9 @@ The agent should change the site—not stop after listing problems.
 
 ## Use it in a website repository
 
-1. Open the target website's source repository in a coding agent that supports repository instructions or Agent Skills.
-2. Make the complete \`skills/seo-optimizer\` directory available to the agent.
-3. Follow the main [optimizer workflow](skills/seo-optimizer/SKILL.md).
+1. Open the target website's source repository in a coding agent that supports Agent Skills.
+2. Install with `npx skills add asimawdah/seo-skill --skill seo-optimizer -y`, or make the complete `skills/seo-optimizer` directory available manually.
+3. Ask the agent to optimize the website and implement the changes directly.
 4. Review the code diff and validation before deployment.
 
 Example requests:
@@ -58,10 +58,10 @@ A URL alone is not sufficient to safely change a website's code. When only a pub
 
 The Python package includes a bounded, robots-aware crawler and deterministic HTML observations. It is an internal aid for the optimizer—not the product's final output and not a report generator.
 
-\`\`\`bash
+```bash
 python -m pip install -e '.[dev]'
 seo-skill inspect https://example.com --max-pages 100 --max-depth 3
-\`\`\`
+```
 
 The command writes structured JSON to standard output for agent-side analysis. It does not create Markdown/PDF/HTML reports and does not modify the live site. Actual optimization happens in the website source repository through the coding agent.
 

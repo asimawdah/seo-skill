@@ -46,7 +46,7 @@ A missing meta description, multiple H1s, or low word count is not automatically
 
 ## 3. Research demand and competing results
 
-Read \`references/SEARCH_RESEARCH.md\`.
+Read `references/SEARCH_RESEARCH.md`.
 
 When external search or verified analytics are available:
 - identify real query themes and user intent for the correct market and language;
@@ -101,7 +101,7 @@ Fix causes at shared template/configuration level when safe; do not patch hundre
 
 ### Internal linking
 
-- Use real \`<a href>\` links for navigation that must be crawlable.
+- Use real `<a href>` links for navigation that must be crawlable.
 - Add contextual links between related pages when they help users complete a task or understand a topic.
 - Improve descriptive link text, breadcrumbs, and information architecture when they reduce navigation friction.
 - Repair broken internal links and ensure important pages are not isolated.
@@ -118,7 +118,7 @@ Fix causes at shared template/configuration level when safe; do not patch hundre
 
 ### International, local, and media SEO
 
-- For multilingual sites, implement real locale routes, correct \`lang\`, reciprocal hreflang annotations, and canonicals for the appropriate language version.
+- For multilingual sites, implement real locale routes, correct `lang`, reciprocal hreflang annotations, and canonicals for the appropriate language version.
 - Keep translations genuinely localized, not duplicate pages with keywords swapped.
 - Add local business details only from verified owner-provided facts. Never invent addresses, service areas, hours, phone numbers, or reviews.
 - Add descriptive alt text for informative images based on the actual image and context; use empty alt for decorative imagery.
@@ -131,7 +131,7 @@ Fix causes at shared template/configuration level when safe; do not patch hundre
 - Distinguish lab data from field Core Web Vitals; do not claim field improvement from a local build alone.
 - Investigate actual bottlenecks: oversized assets, render-blocking resources, slow server responses, JS bundles, layout shifts, font loading, and third-party scripts.
 - Avoid speculative rewrites or dependencies without measured benefit.
-- Follow \`references/PERFORMANCE.md\`.
+- Follow `references/PERFORMANCE.md`.
 
 ## 6. Verify every change
 
