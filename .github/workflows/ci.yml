@@ -29,11 +29,22 @@ jobs:
         run: |
           set -o pipefail
           python -m pip install -e '.[dev]' 2>&1 | tee ci-debug/install.log
+      - name: Compile Python sources
+        run: python -m compileall -q src scripts tests
+      - name: Smoke-test validation tool entry points
+        run: |
+          python scripts/validate_metadata.py --help
+          python scripts/validate_jsonld.py --help
+          python scripts/validate_sitemap.py --help
+          python scripts/validate_robots.py --help
+          python scripts/check_internal_links.py --help
+          python scripts/validate_site.py --help
+          python scripts/run_lighthouse.py --help
       - name: Validate Agent Skill
         if: matrix.python-version == '3.13'
         run: |
           set -o pipefail
-          python scripts/validate_skill.py 2>&1 | tee ci-debug/skill-validation.log
+          python scripts/validate_skill.py --all 2>&1 | tee ci-debug/skill-validation.log
       - name: Lint
         if: matrix.python-version == '3.13'
         run: |
