@@ -153,7 +153,11 @@ def test_duplicate_sitemap_urls_do_not_consume_frontier_capacity(monkeypatch) ->
                 "<urlset>"
                 "<url><loc>https://example.com/about</loc></url>"
                 "<url><loc>https://example.com/about</loc></url>"
+                "<url><loc>https://example.com/about</loc></url>"
+                "<url><loc>https://example.com/about</loc></url>"
                 "<url><loc>https://example.com/contact</loc></url>"
+                "<url><loc>https://example.com/faq</loc></url>"
+                "<url><loc>https://example.com/extra</loc></url>"
                 "</urlset>"
             )
             return httpx.Response(200, headers={"content-type": "application/xml"}, text=xml, request=request)
@@ -162,17 +166,19 @@ def test_duplicate_sitemap_urls_do_not_consume_frontier_capacity(monkeypatch) ->
     result = Crawler(
         max_pages=10,
         max_depth=0,
-        max_queued_urls=3,
+        max_queued_urls=4,
         rate_limit_ms=0,
         transport=httpx.MockTransport(handler),
     ).crawl("https://example.com/")
 
-    assert len(result.pages) == 3
+    assert len(result.pages) == 4
     assert {page.url for page in result.pages} == {
         "https://example.com/",
         "https://example.com/about",
         "https://example.com/contact",
+        "https://example.com/faq",
     }
+    assert result.skipped_count == 1
 
 
 def test_crawler_validates_max_queued_urls() -> None:

@@ -306,20 +306,24 @@ class Crawler:
                 raise ValueError("DTD and entity declarations are not accepted in sitemaps")
             root = ET.fromstring(raw)
             locations: list[str] = []
+            seen_locations: set[str] = set()
             is_index = root.tag.rsplit("}", 1)[-1] == "sitemapindex"
             location_limit = 5 if is_index else max_urls
             for element in root.iter():
                 if element.tag.rsplit("}", 1)[-1] == "loc" and element.text:
                     candidate = _normalize_crawl_url(urljoin(sitemap_url, element.text.strip()))
                     if self._same_site(candidate):
+                        if candidate in seen_locations:
+                            continue
                         if len(locations) >= location_limit:
                             errors.append(
                                 CrawlError(
                                     sitemap_url,
-                                    f"Sitemap contains more than {location_limit} same-site locations; additional entries were ignored",
+                                    f"Sitemap contains more than {location_limit} unique same-site locations; additional entries were ignored",
                                 )
                             )
                             break
+                        seen_locations.add(candidate)
                         locations.append(candidate)
             if is_index:
                 pages: list[str] = []
