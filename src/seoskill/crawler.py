@@ -36,6 +36,7 @@ class Crawler:
         self,
         *,
         max_pages: int = 100,
+        max_queued_urls: int = 10_000,
         max_depth: int = 3,
         timeout: float = 15.0,
         max_bytes: int = 2_000_000,
@@ -44,6 +45,8 @@ class Crawler:
     ) -> None:
         if not 1 <= max_pages <= 10_000:
             raise ValueError("max_pages must be between 1 and 10000")
+        if not 1 <= max_queued_urls <= 100_000:
+            raise ValueError("max_queued_urls must be between 1 and 100000")
         if not 0 <= max_depth <= 20:
             raise ValueError("max_depth must be between 0 and 20")
         if not 1 <= timeout <= 120:
@@ -53,6 +56,7 @@ class Crawler:
         if not 0 <= rate_limit_ms <= 10_000:
             raise ValueError("rate_limit_ms must be between 0 and 10000")
         self.max_pages = max_pages
+        self.max_queued_urls = max_queued_urls
         self.max_depth = max_depth
         self.timeout = timeout
         self.max_bytes = max_bytes
@@ -119,16 +123,32 @@ class Crawler:
             except (httpx.HTTPError, UnsafeURLError, ValueError, ET.ParseError) as exc:
                 errors.append(CrawlError(normalized, f"Sitemap discovery failed: {exc}"))
 
-            queue: deque[tuple[str, int]] = deque([(normalized, 0)])
-            for sitemap_url in sitemap_urls:
-                for discovered in self._read_sitemap(sitemap_url, errors):
-                    if self._same_site(discovered):
-                        queue.append((discovered, 1))
-
+            queue: deque[tuple[str, int]] = deque()
+            queued: set[str] = set()
             visited: set[str] = set()
+
+            def enqueue(candidate: str, depth: int) -> None:
+                nonlocal skipped
+                normalized_candidate = _normalize_crawl_url(candidate)
+                if normalized_candidate in visited or normalized_candidate in queued:
+                    return
+                if len(queued) >= self.max_queued_urls:
+                    skipped += 1
+                    return
+                queue.append((normalized_candidate, depth))
+                queued.add(normalized_candidate)
+
+            enqueue(normalized, 0)
+            for sitemap_url in sitemap_urls:
+                for discovered in self._read_sitemap(
+                    sitemap_url, errors, max_urls=self.max_queued_urls
+                ):
+                    if self._same_site(discovered):
+                        enqueue(discovered, 1)
+
             while queue and len(pages) < self.max_pages:
                 current, depth = queue.popleft()
-                current = _normalize_crawl_url(current)
+                queued.discard(current)
                 if current in visited:
                     continue
                 visited.add(current)
@@ -186,8 +206,8 @@ class Crawler:
                             if not href:
                                 continue
                             absolute = _normalize_crawl_url(urljoin(fetched.url, href))
-                            if self._same_site(absolute) and absolute not in visited:
-                                queue.append((absolute, depth + 1))
+                            if self._same_site(absolute):
+                                enqueue(absolute, depth + 1)
                 pages.append(page)
             if queue:
                 skipped += len(queue)
@@ -266,6 +286,7 @@ class Crawler:
     def _read_sitemap(
         self, sitemap_url: str, errors: list[CrawlError],
         visited: set[str] | None = None, depth: int = 0,
+        max_urls: int = 10_000,
     ) -> list[str]:
         visited = visited if visited is not None else set()
         if sitemap_url in visited or depth > 2 or len(visited) >= 20:
@@ -286,15 +307,25 @@ class Crawler:
             root = ET.fromstring(raw)
             locations: list[str] = []
             is_index = root.tag.rsplit("}", 1)[-1] == "sitemapindex"
+            location_limit = 5 if is_index else max_urls
             for element in root.iter():
                 if element.tag.rsplit("}", 1)[-1] == "loc" and element.text:
                     candidate = _normalize_crawl_url(urljoin(sitemap_url, element.text.strip()))
                     if self._same_site(candidate):
                         locations.append(candidate)
+                        if len(locations) >= location_limit:
+                            break
             if is_index:
                 pages: list[str] = []
-                for child_sitemap in locations[:5]:
-                    pages.extend(self._read_sitemap(child_sitemap, errors, visited, depth + 1))
+                for child_sitemap in locations:
+                    remaining = max_urls - len(pages)
+                    if remaining <= 0:
+                        break
+                    pages.extend(
+                        self._read_sitemap(
+                            child_sitemap, errors, visited, depth + 1, max_urls=remaining
+                        )
+                    )
                 return pages
             return locations
         except (httpx.HTTPError, UnsafeURLError, ValueError, ET.ParseError) as exc:
